@@ -1,0 +1,221 @@
+<section class="section-hero">
+  <div id="hero">
+    <h1>Hi, I'm Haoyu Wang <span class="wave">👋</span></h1>
+
+    <div class="role-line">
+      <span class="stable">An UX Designer,&nbsp;</span><span id="typewriter-text"></span><span class="cursor"></span>
+    </div>
+
+    <p class="tagline">
+      As a future-oriented designer, I blend systematic thinking with meticulous detail
+      to craft sophisticated solutions.
+    </p>
+
+    <button class="explore-btn" id="exploreBtn">
+      Explore More
+      <span class="arrow">↓</span>
+    </button>
+  </div>
+
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<style>
+  .section-hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0 6vw;
+    text-align: center;
+    position: relative;
+    z-index: 10;
+  }
+
+  #hero {
+    max-width: 880px;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  h1 {
+    font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+    font-weight: 300;
+    letter-spacing: 0.005em;
+    line-height: 1.15;
+    margin-bottom: 24px;
+    color: #2a2622;
+  }
+
+  h1 .wave {
+    display: inline-block;
+    transform-origin: 70% 70%;
+    font-size: 0.7em;
+    margin-left: 4px;
+    animation: wave 5.2s ease-in-out infinite;
+  }
+
+  @keyframes wave {
+    0%, 30%, 100% { transform: rotate(0deg); }
+    5%  { transform: rotate(14deg); }
+    10% { transform: rotate(-8deg); }
+    15% { transform: rotate(14deg); }
+    20% { transform: rotate(-4deg); }
+    25% { transform: rotate(10deg); }
+  }
+
+  .role-line {
+    font-size: clamp(1.1rem, 1.7vw, 1.4rem);
+    font-weight: 400;
+    color: #3a342e;
+    margin-bottom: 22px;
+    letter-spacing: 0.005em;
+    line-height: 1.5;
+  }
+
+  #typewriter-text {
+    color: #2a2622;
+    font-weight: 400;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    background-color: #2a2622;
+    margin-left: 4px;
+    vertical-align: -3px;
+    animation: blink 0.85s steps(2) infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  .tagline {
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    line-height: 1.75;
+    color: #4a443d;
+    font-weight: 300;
+    letter-spacing: 0.005em;
+    max-width: 680px;
+    margin: 0 auto 56px auto;
+  }
+
+  .explore-btn {
+    background: rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(42, 38, 34, 0.18);
+    color: #2a2622;
+    padding: 14px 30px;
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 0.12em;
+    transition: all 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+    font-size: 0.85rem;
+    font-family: inherit;
+    font-weight: 400;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .explore-btn:hover {
+    background: rgba(42, 38, 34, 0.92);
+    color: #f3efe9;
+    border-color: rgba(42, 38, 34, 0.92);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(42, 38, 34, 0.18);
+  }
+
+  .explore-btn .arrow {
+    display: inline-block;
+    transition: transform 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .explore-btn:hover .arrow {
+    transform: translateY(3px);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 38px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    color: #6a635c;
+    text-transform: uppercase;
+    opacity: 0.7;
+    animation: bobble 2.6s ease-in-out infinite;
+  }
+
+  @keyframes bobble {
+    0%, 100% { transform: translate(-50%, 0); opacity: 0.55; }
+    50%      { transform: translate(-50%, 6px); opacity: 0.9; }
+  }
+
+  @media (max-width: 768px) {
+    h1 { font-size: 2.4rem; }
+    .role-line { font-size: 1.05rem; }
+    .tagline { font-size: 0.95rem; line-height: 1.7; }
+    .scroll-hint { display: none; }
+  }
+</style>
+
+<script>
+  import gsap from 'gsap';
+
+  /* ----- Typewriter — stable prefix "An UX Designer," never gets deleted ----- */
+  const phrase = "Worked at ByteDance and Alibaba.";
+  let cIdx = 0;
+  let deleting = false;
+  const target = document.getElementById("typewriter-text")!;
+
+  function typeLoop() {
+    target.textContent = deleting
+      ? phrase.substring(0, cIdx - 1)
+      : phrase.substring(0, cIdx + 1);
+
+    cIdx = deleting ? cIdx - 1 : cIdx + 1;
+    let speed = deleting ? 38 : 75;
+
+    if (!deleting && cIdx === phrase.length) {
+      speed = 2200;
+      deleting = true;
+    } else if (deleting && cIdx === 0) {
+      deleting = false;
+      speed = 700;
+    }
+    setTimeout(typeLoop, speed);
+  }
+  typeLoop();
+
+  /* ----- Entrance animation ----- */
+  gsap.to('#hero', {
+    opacity: 1,
+    y: 0,
+    duration: 1.6,
+    delay: 0.3,
+    ease: "power3.out",
+  });
+
+  /* ----- Explore More → smooth scroll to the Works section ----- */
+  document.getElementById('exploreBtn')!.addEventListener('click', () => {
+    document.getElementById('works')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  });
+
+  /* ----- Fade the "Scroll" hint once the user starts scrolling ----- */
+  const scrollHint = document.querySelector('.scroll-hint') as HTMLElement | null;
+  window.addEventListener('scroll', () => {
+    if (!scrollHint) return;
+    scrollHint.style.opacity = window.scrollY > 60 ? '0' : '';
+    scrollHint.style.transition = 'opacity 0.4s ease';
+  }, { passive: true });
+</script>

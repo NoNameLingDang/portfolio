@@ -1,0 +1,36 @@
+---
+/*
+ * index.astro — the HOME page.
+ * ------------------------------------------------------------------
+ * This file just assembles the components. To add a new section,
+ * import its component up here and drop it inside <main> below.
+ */
+import '../styles/global.css';
+import FlowerBackground from '../components/FlowerBackground.astro';
+import Hero from '../components/Hero.astro';
+import Works from '../components/Works.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Haoyu Wang — UX Designer, formerly at ByteDance and Alibaba." />
+    <title>Haoyu Wang — UX Designer</title>
+  </head>
+  <body>
+    <!-- Background: fixed, sits behind everything -->
+    <FlowerBackground />
+    <div class="grain"></div>
+
+    <!-- Content: scrolls on top of the background -->
+    <main>
+      <Hero />
+      <Works />
+      <!-- Add more sections here, e.g.:
+           <About />
+           <Contact />  -->
+    </main>
+  </body>
+</html>

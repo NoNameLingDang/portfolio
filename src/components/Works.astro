@@ -1,0 +1,197 @@
+---
+/*
+ * Works.astro
+ * ------------------------------------------------------------------
+ * Second-screen section: "Selected Works".
+ *
+ * NEW PROJECT? -> duplicate one of the `works` array items below
+ * and tweak the tag / title / description. No HTML editing required.
+ */
+
+const works = [
+  {
+    tag: 'Lark Project',
+    title: 'LTC Scenario',
+    cover: '/cover-1.png',
+    href: '/works/lark-project-ltc',
+  },
+  {
+    tag: 'Lark Tasks',
+    title: 'AI Intelligent Summary',
+    cover: '/cover-2.png',
+    href: '/works/lark-tasks-ai',
+  },
+  {
+    tag: 'Lark People',
+    title: 'Human Resource Management System',
+    cover: '/cover-3.png',
+    href: '/works/lark-people-hrms',
+  },
+];
+---
+
+<section class="section-works" id="works">
+  <div class="works-inner">
+    <div class="section-eyebrow">Selected Works</div>
+    <h2 class="section-title">
+      Designing for the future,<br />one detail at a time.
+    </h2>
+    <p class="section-intro">
+      A glimpse of projects across enterprise collaboration, AI-driven products,
+      and human-centric interfaces — built with systematic thinking and a craftsman's eye for detail.
+    </p>
+
+    <div class="works-grid">
+      {works.map((w) => (
+        <a href={w.href} class="work-card">
+          <div class="work-cover">
+            <img src={w.cover} alt={w.title} loading="lazy" />
+          </div>
+          <div class="work-info">
+            <div class="work-tag">{w.tag}</div>
+            <h3>{w.title}</h3>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <div class="footer-note">
+      <span>© 2026 Haoyu Wang · Crafted with care.</span>
+      <span>Let's talk — <a href="mailto:hi@example.com">hi@example.com</a></span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-works {
+    min-height: 100vh;
+    padding: 140px 8vw 100px 8vw;
+    background: rgba(249, 249, 247, 0.72);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    position: relative;
+    z-index: 10;
+  }
+
+  .works-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: #7a716a;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: clamp(2rem, 4.5vw, 3.4rem);
+    font-weight: 300;
+    letter-spacing: 0.005em;
+    line-height: 1.15;
+    margin-bottom: 22px;
+    color: #2a2622;
+  }
+
+  .section-intro {
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+    line-height: 1.75;
+    color: #4a443d;
+    max-width: 620px;
+    margin-bottom: 70px;
+    font-weight: 300;
+  }
+
+  .works-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+
+  .work-card {
+    text-decoration: none;
+    display: block;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1px solid rgba(42, 38, 34, 0.08);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .work-card:hover {
+    background: rgba(255, 255, 255, 0.85);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(42, 38, 34, 0.10);
+  }
+
+  .work-cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+
+  .work-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .work-card:hover .work-cover img {
+    transform: scale(1.04);
+  }
+
+  .work-info {
+    padding: 22px 24px 26px;
+  }
+
+  .work-tag {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #8a8079;
+    margin-bottom: 8px;
+  }
+
+  .work-card h3 {
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: #2a2622;
+    letter-spacing: 0.005em;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  .footer-note {
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(42, 38, 34, 0.12);
+    font-size: 0.85rem;
+    color: #6a635c;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-note a {
+    color: #2a2622;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(42, 38, 34, 0.3);
+    transition: border-color 0.3s;
+  }
+
+  .footer-note a:hover {
+    border-color: #2a2622;
+  }
+
+  @media (max-width: 768px) {
+    .section-works { padding: 110px 6vw 80px 6vw; }
+  }
+</style>

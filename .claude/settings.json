@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/Library/Developer/CommandLineTools/usr/bin/python3 -c ' *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:4321/works/lark-project-ltc)",
+      "Bash(curl -s http://localhost:4322/works/lark-project-ltc)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:4322/works/lark-project-ltc)",
+      "Bash(python3 -c \"from PIL import Image; img = Image.open\\('/Users/stephanie/Documents/portfolio-astro/cover/1_副本.png'\\); print\\(img.size, img.mode\\)\")",
+      "Bash(python3 -c \"from PIL import Image; img = Image.open\\('/Users/stephanie/Documents/portfolio-astro/cover/1.png'\\); print\\(img.size, img.mode\\)\")",
+      "Bash(python3 -c \"from PIL import Image; img = Image.open\\('/Users/stephanie/Documents/portfolio-astro/project1/1-3.png'\\); print\\(img.size, img.mode\\)\")",
+      "Bash(python3 -c 'from PIL import Image; img = Image.open\\('\\\\''__TRACKED_VAR__'\\\\''\\); print\\('\\\\''__TRACKED_VAR__'\\\\'', img.size\\)')",
+      "Bash(sips -g pixelWidth -g pixelHeight /Users/stephanie/Documents/portfolio-astro/public/cover-3.png)",
+      "Bash(convert -version)",
+      "Bash(python3 -c \"from PIL import Image; print\\('Pillow OK'\\)\")",
+      "Bash(python3 -)"
+    ]
+  }
+}

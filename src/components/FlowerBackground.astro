@@ -1,0 +1,189 @@
+---
+/*
+ * FlowerBackground.astro
+ * ------------------------------------------------------------------
+ * Three.js shader-based pastel flower background.
+ * Mouse moves -> colors flow between petals (position stays put).
+ * ------------------------------------------------------------------
+ * To change colors: scroll down to the "Pastel palette" block in the
+ * fragment shader and adjust the vec3(r, g, b) values (0-1 range).
+ *
+ * To change petal layout: scroll to the "petal blobs" block and edit
+ * the vec2 offsets.
+ */
+---
+
+<div id="canvas-container" aria-hidden="true"></div>
+
+<style>
+  #canvas-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+</style>
+
+<script>
+  import * as THREE from 'three';
+
+  /* ----- scene setup ----- */
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.getElementById('canvas-container')!.appendChild(renderer.domElement);
+
+  /* ----- uniforms passed to the GPU ----- */
+  const uniforms = {
+    u_time:        { value: 0 },
+    u_mouse:       { value: new THREE.Vector2(0.5, 0.5) },
+    u_mouseSmooth: { value: new THREE.Vector2(0.5, 0.5) },
+    u_resolution:  { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+  };
+
+  /* ----- vertex shader (just passes the position through) ----- */
+  const vertexShader = /* glsl */`
+    void main() { gl_Position = vec4(position, 1.0); }
+  `;
+
+  /* ----- fragment shader (the actual painting happens here) ----- */
+  const fragmentShader = /* glsl */`
+    precision highp float;
+    uniform float u_time;
+    uniform vec2  u_mouse;
+    uniform vec2  u_mouseSmooth;
+    uniform vec2  u_resolution;
+
+    // Pseudo-random hash + value noise
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p){
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      f = f*f*(3.0 - 2.0*f);
+      float a = hash(i);
+      float b = hash(i + vec2(1.0, 0.0));
+      float c = hash(i + vec2(0.0, 1.0));
+      float d = hash(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+    float fbm(vec2 p){
+      float v = 0.0;
+      float a = 0.5;
+      for(int i = 0; i < 5; i++){
+        v += a * noise(p);
+        p *= 2.05;
+        a *= 0.5;
+      }
+      return v;
+    }
+
+    // Soft circular falloff
+    float blob(vec2 p, vec2 c, float r){
+      return smoothstep(r, 0.0, length(p - c));
+    }
+
+    void main(){
+      vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+      float aspect = u_resolution.x / u_resolution.y;
+      vec2 p = uv;
+      p.x *= aspect;
+
+      vec2 m = (u_mouseSmooth - 0.5);
+      m.x *= aspect;
+
+      float t = u_time * 0.08;
+
+      // Domain-warp the coordinates so the colors flow with mouse + time
+      vec2 warp;
+      warp.x = fbm(p * 1.3 + vec2(t, 0.0) + m * 1.6);
+      warp.y = fbm(p * 1.3 + vec2(0.0, t * 1.1) - m * 1.6);
+      vec2 q = p + (warp - 0.5) * 0.9 + m * 0.4;
+
+      // Flower center
+      vec2 fc = vec2(0.5 * aspect, 0.5);
+
+      // ===== petal blobs (large soft color clusters) =====
+      float petalTop   = blob(q, fc + vec2( 0.00,  0.42), 0.95);
+      float petalRight = blob(q, fc + vec2( 0.42,  0.16), 0.95);
+      float petalLeft  = blob(q, fc + vec2(-0.42,  0.16), 0.95);
+      float petalBR    = blob(q, fc + vec2( 0.32, -0.36), 0.95);
+      float petalBL    = blob(q, fc + vec2(-0.32, -0.36), 0.95);
+      float core       = blob(q, fc,                       0.42);
+      float halo       = blob(p, fc,                       1.40);
+
+      // ===== Pastel palette ===== (edit RGB values here to recolor)
+      vec3 base     = vec3(0.957, 0.945, 0.925); // warm cream background
+      vec3 pink     = vec3(1.000, 0.780, 0.815);
+      vec3 peach    = vec3(1.000, 0.840, 0.730);
+      vec3 yellow   = vec3(1.000, 0.930, 0.620);
+      vec3 lavender = vec3(0.890, 0.835, 0.985);
+      vec3 sky      = vec3(0.760, 0.880, 0.985);
+      vec3 rose     = vec3(0.985, 0.760, 0.760);
+
+      // Mouse shifts how the palette mixes — this is what makes colors "flow"
+      float shiftA = 0.5 + 0.5 * sin(u_mouseSmooth.x * 6.2832 + t);
+      float shiftB = 0.5 + 0.5 * cos(u_mouseSmooth.y * 6.2832 + t * 1.3);
+
+      vec3 col = base;
+      col = mix(col, mix(pink, lavender, shiftA), petalTop   * 0.85);
+      col = mix(col, mix(peach, pink,    shiftB), petalRight * 0.85);
+      col = mix(col, mix(lavender, sky,  shiftA), petalLeft  * 0.80);
+      col = mix(col, mix(sky, lavender,  shiftB), petalBR    * 0.80);
+      col = mix(col, mix(rose, peach,    shiftA), petalBL    * 0.80);
+      col = mix(col, yellow,                       core       * 0.85);
+
+      col = mix(base, col, smoothstep(0.0, 0.9, halo));
+
+      // Painterly grain
+      float grain = (noise(uv * vec2(900.0, 540.0)) - 0.5) * 0.025;
+      col += grain;
+
+      // Subtle vignette
+      float vig = smoothstep(1.2, 0.2, length((uv - 0.5) * vec2(1.4, 1.0)));
+      col *= mix(0.96, 1.0, vig);
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  const material = new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+  scene.add(quad);
+
+  /* ----- mouse tracking with smoothing for buttery color flow ----- */
+  const rawMouse = new THREE.Vector2(0.5, 0.5);
+
+  window.addEventListener('mousemove', (e) => {
+    rawMouse.x = e.clientX / window.innerWidth;
+    rawMouse.y = 1.0 - e.clientY / window.innerHeight;
+  });
+
+  window.addEventListener('touchmove', (e) => {
+    if (e.touches[0]) {
+      rawMouse.x = e.touches[0].clientX / window.innerWidth;
+      rawMouse.y = 1.0 - e.touches[0].clientY / window.innerHeight;
+    }
+  }, { passive: true });
+
+  /* ----- render loop ----- */
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    uniforms.u_time.value = clock.getElapsedTime();
+    uniforms.u_mouseSmooth.value.x += (rawMouse.x - uniforms.u_mouseSmooth.value.x) * 0.045;
+    uniforms.u_mouseSmooth.value.y += (rawMouse.y - uniforms.u_mouseSmooth.value.y) * 0.045;
+    uniforms.u_mouse.value.copy(rawMouse);
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  /* ----- handle window resize ----- */
+  window.addEventListener('resize', () => {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    uniforms.u_resolution.value.set(window.innerWidth, window.innerHeight);
+  });
+</script>

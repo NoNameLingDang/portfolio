@@ -1,0 +1,241 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  tag: string;
+  title: string;
+  cover: string;
+  hideHeader?: boolean;
+  coverFit?: 'fill' | 'contain';
+}
+
+const { tag, title, cover, hideHeader = false, coverFit = 'fill' } = Astro.props;
+const hasSidebar = Astro.slots.has('sidebar');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{tag} — {title} · Haoyu Wang</title>
+  </head>
+  <body>
+    <div class="grain"></div>
+
+    <nav class="top-nav">
+      <a href="/" class="back-btn">
+        <span class="back-arrow">←</span>
+        <span>Back</span>
+      </a>
+      <span class="nav-title">{tag}</span>
+    </nav>
+
+    <main class="project-main">
+      <!-- Header: hidden when hideHeader=true -->
+      {!hideHeader && (
+        <header class="project-header">
+          <div class="project-eyebrow">{tag}</div>
+          <h1 class="project-title">{title}</h1>
+        </header>
+      )}
+
+      <div class={`project-cover${coverFit === 'contain' ? ' cover-contain' : ''}`}>
+        <img src={cover} alt={title} />
+      </div>
+
+      <!-- Sticky section-tabs injected by individual pages -->
+      {Astro.slots.has('subnav') && (
+        <div class="subnav-container">
+          <slot name="subnav" />
+        </div>
+      )}
+
+      <!-- Body: two-column only when sidebar slot is filled -->
+      <div class={hasSidebar ? 'project-body has-sidebar' : 'project-body'}>
+        {hasSidebar && (
+          <aside class="page-sidebar">
+            <slot name="sidebar" />
+          </aside>
+        )}
+        <div class="body-content">
+          <slot />
+        </div>
+      </div>
+    </main>
+
+    <footer class="project-footer">
+      <span>© 2026 Haoyu Wang · Crafted with care.</span>
+      <a href="/" class="footer-back">← All Works</a>
+    </footer>
+  </body>
+</html>
+
+<style>
+  body {
+    background-color: #f9f9f7;
+  }
+
+  .top-nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    background: rgba(249, 249, 247, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(42, 38, 34, 0.07);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #2a2622;
+    text-decoration: none;
+    transition: opacity 0.3s ease;
+  }
+  .back-btn:hover { opacity: 0.55; }
+
+  .back-arrow {
+    display: inline-block;
+    transition: transform 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+  .back-btn:hover .back-arrow { transform: translateX(-4px); }
+
+  .nav-title {
+    font-size: 0.78rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #7a716a;
+  }
+
+  /* ── Main wrapper: cover full-width, 24px side padding ── */
+  .project-main {
+    padding-top: 100px;
+    padding-bottom: 100px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .project-header {
+    max-width: 1240px;
+    min-width: min(410px, 100%);
+    margin: 0 auto;
+    padding: 28px 0 20px;
+  }
+
+  /* ── Sticky subnav ── */
+  .subnav-container {
+    position: sticky;
+    top: 58px;           /* just below the fixed top-nav */
+    z-index: 40;
+    /* negative margin = bleed past project-main padding, re-add as padding */
+    margin-left:  -24px;
+    margin-right: -24px;
+    padding-left:  24px;
+    padding-right: 24px;
+    background: rgba(249, 249, 247, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(42, 38, 34, 0.08);
+  }
+
+  .project-eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: #7a716a;
+    margin-bottom: 16px;
+  }
+
+  .project-title {
+    font-size: clamp(2rem, 4.5vw, 3.4rem);
+    font-weight: 300;
+    letter-spacing: 0.005em;
+    line-height: 1.15;
+    color: #2a2622;
+  }
+
+  /* Cover: always full width */
+  .project-cover {
+    width: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .project-cover img {
+    width: 100%;
+    display: block;
+  }
+
+  /* Cover: centered/contained variant for transparent images */
+  .project-cover.cover-contain {
+    border-radius: 0;
+    overflow: visible;
+    background: transparent;
+  }
+
+  .project-cover.cover-contain img {
+    width: auto;
+    max-width: 100%;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* Body: single column, max 1240px, min 410px, centered */
+  .project-body {
+    max-width: 1240px;
+    min-width: min(410px, 100%);
+    margin: 16px auto 0;
+  }
+
+  /* Body: three-column when sidebar present — sidebar | content | mirror */
+  .project-body.has-sidebar {
+    display: grid;
+    grid-template-columns: 148px 1fr 148px;
+    gap: 0 48px;
+    align-items: start;
+  }
+
+  .page-sidebar {
+    align-self: stretch; /* must match content height for sticky to travel */
+  }
+
+  .body-content {
+    min-width: 0;
+  }
+
+  /* ── Footer ── */
+  .project-footer {
+    padding: 32px 24px 60px;
+    border-top: 1px solid rgba(42, 38, 34, 0.12);
+    font-size: 0.85rem;
+    color: #6a635c;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-back {
+    color: #2a2622;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(42, 38, 34, 0.3);
+    transition: border-color 0.3s;
+  }
+  .footer-back:hover { border-color: #2a2622; }
+
+  /* ── Responsive: collapse sidebar below 860px ── */
+  @media (max-width: 860px) {
+    .project-body.has-sidebar { display: block; }
+    .page-sidebar { display: none; }
+  }
+</style>

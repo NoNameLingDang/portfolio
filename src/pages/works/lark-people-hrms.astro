@@ -1,0 +1,293 @@
+---
+import ProjectLayout from '../../layouts/ProjectLayout.astro';
+
+const sections = [
+  { label: 'Overview',   anchor: 'overview'   },
+  { label: 'Background', anchor: 'background' },
+  { label: 'Design',     anchor: 'design'     },
+  { label: 'Outcome',    anchor: 'outcome'    },
+];
+---
+
+<ProjectLayout
+  tag="Lark People"
+  title="Human Resource Management System"
+  cover="/cover-3.png"
+  hideHeader={true}
+>
+
+  <div class="project-content">
+
+    <!-- ── Overview ──────────────────────────────────── -->
+    <section class="content-section" id="overview" data-label="Overview">
+      <div class="eyebrow">Lark People</div>
+      <h1 class="project-title-inline">Human Resource<br/>Management System</h1>
+      <div class="meta-row">
+        <div class="meta-item">
+          <div class="meta-label">Role</div>
+          <div class="meta-value">Lead UX Designer</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Company</div>
+          <div class="meta-value">ByteDance · Lark</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Year</div>
+          <div class="meta-value">2024</div>
+        </div>
+      </div>
+      <p class="lead-text">
+        Lark People is ByteDance's enterprise-grade Human Resource Management System,
+        designed to unify HR workflows — from onboarding and performance to payroll and
+        organizational management — into a single, seamless platform.
+      </p>
+    </section>
+
+    <!-- ── Background ────────────────────────────────── -->
+    <section class="content-section" id="background" data-label="Background">
+      <div class="eyebrow">Background</div>
+      <p class="lead-text">
+        As ByteDance scaled globally, HR teams operated across fragmented tools with no
+        unified source of truth. Manual processes created data silos, delayed decisions,
+        and reduced the efficiency of both HR teams and employees.
+      </p>
+    </section>
+
+    <!-- ── Design ────────────────────────────────────── -->
+    <section class="content-section" id="design" data-label="Design">
+      <div class="eyebrow">Design</div>
+      <p class="lead-text">
+        Design work and screens will be placed here.
+      </p>
+    </section>
+
+    <!-- ── Outcome ────────────────────────────────────── -->
+    <section class="content-section" id="outcome" data-label="Outcome">
+      <div class="eyebrow">Outcome</div>
+      <p class="lead-text">
+        Outcome and impact metrics will be placed here.
+      </p>
+    </section>
+
+  </div>
+
+</ProjectLayout>
+
+<!-- ── Styles ─────────────────────────────────────────────── -->
+<style>
+
+  /* ── Cover: crop to bird only, harmonised background ── */
+  :global(.project-cover) {
+    aspect-ratio: 16 / 5;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #cfe1f5;
+  }
+  :global(.project-cover img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 28%;
+    display: block;
+  }
+
+  /* ── Content wrapper ── */
+  .project-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Sections ── */
+  .content-section {
+    padding: clamp(64px, 9vh, 120px) 0;
+    border-top: 1px solid rgba(42, 38, 34, 0.06);
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .content-section:first-child {
+    border-top: none;
+    padding-top: calc(clamp(64px, 9vh, 120px) + 10px);
+  }
+  .content-section.visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ── Eyebrow ── */
+  .eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #9a9188;
+    margin-bottom: 14px;
+  }
+
+  /* ── Inline project title ── */
+  .project-title-inline {
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-weight: 300;
+    color: #2a2622;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin-bottom: 40px;
+  }
+
+  /* ── Meta row ── */
+  .meta-row {
+    display: flex;
+    gap: 48px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+  .meta-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #9a9188;
+    margin-bottom: 6px;
+  }
+  .meta-value {
+    font-size: 0.95rem;
+    color: #2a2622;
+    font-weight: 400;
+  }
+
+  /* ── Lead text ── */
+  .lead-text {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: #4a443d;
+    font-weight: 300;
+    max-width: 680px;
+  }
+
+  /* ── Floating chip nav ── */
+  :global(.section-chip) {
+    position: fixed;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 24px 11px 20px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    border-radius: 100px;
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.10),
+      0 2px 8px  rgba(0, 0, 0, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #1a1714;
+    text-decoration: none;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.3s ease, box-shadow 0.25s ease;
+  }
+  :global(.section-chip.hidden) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  :global(.section-chip:hover) {
+    box-shadow:
+      0 12px 40px rgba(0, 0, 0, 0.13),
+      0 3px 10px rgba(0, 0, 0, 0.07),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+    animation: chip-bounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  :global(.chip-arrow) {
+    font-size: 0.82rem;
+    opacity: 0.4;
+    transition: opacity 0.2s ease;
+  }
+  :global(.section-chip:hover .chip-arrow) { opacity: 1; }
+
+  @keyframes chip-bounce {
+    0%   { transform: translateX(-50%) translateY(0); }
+    30%  { transform: translateX(-50%) translateY(-9px); }
+    55%  { transform: translateX(-50%) translateY(-3px); }
+    75%  { transform: translateX(-50%) translateY(-6px); }
+    100% { transform: translateX(-50%) translateY(0); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 860px) {
+    .meta-row { gap: 24px; }
+    :global(.project-cover) { aspect-ratio: 16 / 7; }
+  }
+</style>
+
+<!-- ── Scripts ────────────────────────────────────────────── -->
+<script>
+  // ── Entrance animations ──────────────────────────────────
+  const frames = document.querySelectorAll<HTMLElement>('.content-section');
+  const enterObserver = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          enterObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.08 }
+  );
+  frames.forEach(el => enterObserver.observe(el));
+
+  // ── Floating chip nav ────────────────────────────────────
+  const allBlocks = Array.from(
+    document.querySelectorAll<HTMLElement>('.content-section[data-label]')
+  );
+
+  allBlocks.forEach((block, i) => {
+    if (!block.id) block.id = `section-${i}`;
+  });
+
+  const chip = document.createElement('a');
+  chip.className = 'section-chip';
+  chip.innerHTML = `<span class="chip-label"></span><span class="chip-arrow">↓</span>`;
+  document.body.appendChild(chip);
+
+  chip.addEventListener('mouseenter', () => {
+    chip.style.animation = 'none';
+    void chip.offsetHeight;
+    chip.style.animation = '';
+  });
+
+  function updateChip(idx: number) {
+    if (idx >= allBlocks.length - 1) {
+      chip.classList.add('hidden');
+      return;
+    }
+    const next = allBlocks[idx + 1];
+    chip.href = `#${next.id}`;
+    (chip.querySelector('.chip-label') as HTMLElement).textContent = next.dataset.label ?? '';
+    chip.classList.remove('hidden');
+  }
+
+  updateChip(0);
+
+  const chipObserver = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const idx = allBlocks.indexOf(entry.target as HTMLElement);
+          if (idx !== -1) updateChip(idx);
+        }
+      });
+    },
+    { rootMargin: '-20% 0px -60% 0px' }
+  );
+
+  allBlocks.forEach(block => chipObserver.observe(block));
+</script>
