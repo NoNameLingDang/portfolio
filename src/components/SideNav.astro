@@ -1,0 +1,189 @@
+---
+/*
+ * SideNav.astro — floating vertical tab rail on the left edge.
+ * ------------------------------------------------------------------
+ * Shared across every page (home + project pages). Three tabs:
+ * Home, Works, About me. Active tab is derived from the current path.
+ *
+ * Anchors: Home -> #hero, Works -> #works (live on the home page;
+ * from another page we prefix with "/"). About me -> /about (own page).
+ */
+const path = Astro.url.pathname;
+const onHome = path === '/';
+const onWorks = path.startsWith('/works');
+const onAbout = path === '/about' || path === '/about/';
+
+const items = [
+  { label: 'Home',     href: '/',                          icon: 'home',  active: onHome,  spy: 'hero'  },
+  { label: 'Works',    href: onHome ? '#works' : '/#works', icon: 'works', active: onWorks, spy: 'works' },
+  { label: 'About me', href: onHome ? '#about' : '/about',  icon: 'about', active: onAbout, spy: 'about' },
+];
+---
+
+<nav class="side-nav" aria-label="Primary">
+  <ul class="side-nav-list">
+    {items.map((it) => (
+      <li>
+        <a
+          href={it.href}
+          class:list={['side-nav-item', { active: it.active }]}
+          data-spy={it.spy}
+          aria-label={it.label}
+          aria-current={it.active ? 'page' : undefined}
+        >
+          {it.icon === 'home' && (
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 10.5 12 4l8 6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M6 9.5V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M10 20v-5h4v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          )}
+          {it.icon === 'works' && (
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3.5" y="7.5" width="17" height="12" rx="2.5" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M3.5 12.5h17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          )}
+          {it.icon === 'about' && (
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M5.5 19.5c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          )}
+          <span class="side-nav-tip">{it.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .side-nav {
+    position: fixed;
+    left: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 120;
+  }
+
+  .side-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-radius: 26px;
+    /* frosted glass */
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+      0 8px 32px rgba(42, 38, 34, 0.12),
+      0 2px 8px rgba(42, 38, 34, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+
+  .side-nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+    color: #b9b3ac;                /* inactive icon */
+    transition: color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .side-nav-item svg {
+    width: 24px;
+    height: 24px;
+    display: block;
+  }
+
+  .side-nav-item:hover {
+    color: #2a2622;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .side-nav-item.active {
+    color: #3a30a8;
+    background: rgba(124, 111, 220, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  /* Hover tooltip to the right of each icon */
+  .side-nav-tip {
+    position: absolute;
+    left: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-4px);
+    white-space: nowrap;
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+    color: #fff;
+    background: #2a2622;
+    padding: 6px 10px;
+    border-radius: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .side-nav-item:hover .side-nav-tip {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  /* Hide on narrow viewports to avoid overlapping content */
+  @media (max-width: 860px) {
+    .side-nav { display: none; }
+  }
+</style>
+
+<script>
+  // Scroll-spy: highlight the tab whose section is most in view.
+  function initSideNavSpy() {
+    const links = Array.from(document.querySelectorAll('.side-nav-item[data-spy]'));
+    if (!links.length) return;
+
+    const pairs = links
+      .map((link) => ({ link, section: document.getElementById(link.dataset.spy) }))
+      .filter((p) => p.section);
+
+    // Need at least two on-page sections for spying to be meaningful
+    if (pairs.length < 2) return;
+
+    const setActive = (link) => {
+      links.forEach((l) => {
+        const on = l === link;
+        l.classList.toggle('active', on);
+        if (on) l.setAttribute('aria-current', 'page');
+        else l.removeAttribute('aria-current');
+      });
+    };
+
+    const ratios = new Map();
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => ratios.set(e.target, e.isIntersecting ? e.intersectionRatio : 0));
+        let best = null, bestR = -1;
+        pairs.forEach(({ section }) => {
+          const r = ratios.get(section) || 0;
+          if (r > bestR) { bestR = r; best = section; }
+        });
+        if (best && bestR > 0) {
+          const match = pairs.find((p) => p.section === best);
+          if (match) setActive(match.link);
+        }
+      },
+      { threshold: [0, 0.15, 0.35, 0.6, 0.85] }
+    );
+    pairs.forEach(({ section }) => io.observe(section));
+  }
+  initSideNavSpy();
+  document.addEventListener('astro:after-swap', initSideNavSpy);
+</script>

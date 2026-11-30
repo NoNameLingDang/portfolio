@@ -1,0 +1,41 @@
+---
+/*
+ * Footer.astro — shared site footer, placed at the very bottom of a page.
+ * Carries the same translucent cream wash as Works/About so it stays
+ * visually continuous over the FlowerBackground.
+ */
+---
+<footer class="site-footer">
+  <div class="site-footer-inner">
+    <span>© 2026 Haoyu Wang · Crafted with care.</span>
+    <span>Let's talk — <a href="mailto:hi@example.com">hi@example.com</a></span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    z-index: 10;
+    padding: 0 24px 60px;
+    background: rgba(249, 249, 247, 0.72);
+  }
+  .site-footer-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding-top: 32px;
+    border-top: 1px solid rgba(42, 38, 34, 0.12);
+    font-size: 0.85rem;
+    color: #6a635c;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .site-footer-inner a {
+    color: #2a2622;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(42, 38, 34, 0.3);
+    transition: border-color 0.3s;
+  }
+  .site-footer-inner a:hover { border-color: #2a2622; }
+</style>

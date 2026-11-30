@@ -1,0 +1,686 @@
+---
+/*
+ * lark-project.astro — Lark Project · LTC Scenario case study.
+ * ------------------------------------------------------------------
+ * Standalone page (does NOT use ProjectLayout): it ships its own nav,
+ * hero, pinned design deck, footer and cursor, so the markup, styles
+ * and script below are kept as one self-contained document.
+ *
+ * Assets live in /public/ltc-case/ (img/ + self-hosted fonts/).
+ */
+import '../../styles/case-study.css';
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lark Project · LTC Scenario — Haoyu Wang</title>
+<meta name="description" content="Case study: designing an end-to-end Lead-to-Cash sales project management platform inside Lark Project (Meego).">
+
+<style is:global>
+/* hero: same layout as the Lark People case — copy on the left, the product emblem as a quiet key visual on the right */
+.hero{justify-content:center;padding-top:120px;padding-bottom:clamp(64px,8vw,120px);min-height:92svh}
+.hero .wrap{position:static;width:100%}
+.hero .eyebrow,.hero .title,.hero .hero-sub{position:relative;z-index:1}
+.hero-wing{position:absolute;right:4%;top:54%;translate:0 -50%;width:min(36vw,500px);margin:0;pointer-events:none;z-index:0}
+.hero .eyebrow,.hero .title,.hero .hero-sub p{max-width:min(60%,720px)}
+.hero .hero-sub{max-width:none}
+.hero .meta{max-width:min(60%,720px);grid-template-columns:repeat(3,1fr);gap:24px 20px}
+.hero-wing img{position:relative;z-index:1;width:100%;height:auto;display:block;opacity:.75;animation:wing-float 7s ease-in-out infinite}
+@keyframes wing-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+/* soft colour wash: teal behind the emblem, a hint of the logo's blue-violet low on the right, fading to white before the marquee */
+.hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(58% 68% at 80% 54%,rgba(72,198,212,.2),transparent 70%),radial-gradient(42% 52% at 100% 96%,rgba(122,132,255,.12),transparent 70%),radial-gradient(46% 50% at 0% 100%,rgba(43,199,166,.09),transparent 70%);-webkit-mask-image:linear-gradient(transparent 6%,#000 26%,#000 72%,transparent);mask-image:linear-gradient(transparent 6%,#000 26%,#000 72%,transparent)}
+.hero-wing::before{content:"";position:absolute;inset:6% 14%;border-radius:50%;background:radial-gradient(circle,rgba(72,198,212,.3),rgba(122,132,255,.12) 55%,transparent 72%);filter:blur(44px);z-index:0}
+@media (max-width:900px){
+  .hero .eyebrow,.hero .title,.hero .hero-sub p,.hero .meta{max-width:none}
+  .hero{justify-content:flex-start;min-height:100svh;padding-top:104px;padding-bottom:28px}
+  .hero .wrap{display:flex;flex-direction:column;min-height:calc(100svh - 132px)}
+  .hero .hero-sub{display:contents}
+  .hero .hero-sub p{display:none}
+  .hero .meta{order:1;margin-top:32px}
+  .hero-wing{order:2;position:relative;left:auto;right:auto;top:auto;bottom:auto;translate:none;align-self:center;width:min(78vw,340px);margin:auto 0;flex:none}
+  .hero::before{background:radial-gradient(90% 46% at 50% 70%,rgba(72,198,212,.2),transparent 70%),radial-gradient(70% 36% at 100% 100%,rgba(122,132,255,.1),transparent 70%)}
+}
+/* section headings: 30px semibold, and the key word gets a marker-pen highlight in place of the underline */
+.sec-head h2,.sec-head.centered h2{font-size:clamp(24px,2.1vw,30px);font-weight:600;line-height:1.25}
+.sec-head .hl,.sec-head .statement .hl{color:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .06' numOctaves='2' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='3.2'/%3E%3C/filter%3E%3Cg filter='url(%23r)' fill='rgb(43,199,166)'%3E%3Cpath fill-opacity='0.5' d='M4 17.5C30 14 70 13.2 110 13.6 140 13.9 172 14.6 196 16.2 198.5 20 197.8 27 195 33.6 160 35.4 120 35.8 80 35.2 50 34.8 24 34.4 3 33.2 1.2 28 1.6 22 4 17.5Z'/%3E%3Cpath fill-opacity='0.28' d='M9 19.8C60 17.6 130 17.4 192 19.4L190.5 22.3C130 20.8 62 21 8 22.6Z'/%3E%3Cpath fill-opacity='0.20' d='M6 31C60 32.8 140 33 193 31L194 34.3C140 36.6 60 36.2 5 34Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat 0 100%/0 88%;padding:0 .16em .15em;margin:0 -.16em;transition:background-size .9s cubic-bezier(.6,.05,.25,1) .3s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.dark-sec .sec-head .hl,.dark-sec .sec-head .statement .hl{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .06' numOctaves='2' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='3.2'/%3E%3C/filter%3E%3Cg filter='url(%23r)' fill='rgb(43,199,166)'%3E%3Cpath fill-opacity='0.62' d='M4 17.5C30 14 70 13.2 110 13.6 140 13.9 172 14.6 196 16.2 198.5 20 197.8 27 195 33.6 160 35.4 120 35.8 80 35.2 50 34.8 24 34.4 3 33.2 1.2 28 1.6 22 4 17.5Z'/%3E%3Cpath fill-opacity='0.34' d='M9 19.8C60 17.6 130 17.4 192 19.4L190.5 22.3C130 20.8 62 21 8 22.6Z'/%3E%3Cpath fill-opacity='0.25' d='M6 31C60 32.8 140 33 193 31L194 34.3C140 36.6 60 36.2 5 34Z'/%3E%3C/g%3E%3C/svg%3E")}
+.in .sec-head .hl,.sec-head.in .hl{background-size:100% 88%}
+/* LTC intro: title and one line of copy, then the product collage with no frame (same structure as the project openers in the Lark People case) */
+.ltc-intro{padding-top:0}
+#brief .sec-head{margin-bottom:clamp(8px,1.5vw,20px)}
+#brief .brief-lead{margin-top:0;font-size:16px;line-height:1.65;color:var(--ink-2);max-width:52ch}
+#brief .brief-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center}
+#brief .map-fig{max-width:560px;width:100%;justify-self:center}
+@media (max-width:900px){#brief .sec-head{margin-bottom:20px}#brief .brief-grid{grid-template-columns:1fr}#brief .map-fig{max-width:min(360px,80vw)}}
+.slide-sub{font-size:15px;line-height:1.6;color:var(--ink-2);max-width:60ch}
+.project-head{max-width:720px}
+.project-head h2{font-size:clamp(24px,2.1vw,30px);letter-spacing:-.02em;line-height:1.25;font-weight:600}
+.project-head p{margin-top:12px;font-size:clamp(16px,1.25vw,18px);line-height:1.6;color:var(--ink-2);max-width:60ch}
+.product-shot{margin:clamp(36px,4.5vw,60px) 0 0}
+.product-shot img{display:block;width:100%;height:auto;filter:drop-shadow(0 30px 50px rgba(21,154,127,.16));-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="cursor"></div>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="nav">
+  <a class="brand" href="/#works"><span class="arrow" aria-hidden="true">←</span>Home</a>
+  <nav class="nav-links" id="navlinks">
+    <a href="#background">Background</a>
+    <a href="#users">Users</a>
+    <a href="#challenge">Challenge</a>
+    <a href="#goal">Goal</a>
+    <a href="#strategy">Strategy</a>
+    <a href="#design">Design</a>
+  </nav>
+  <a class="cta" href="#contact">Get in touch</a>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <svg class="rings" viewBox="0 0 1000 1000" aria-hidden="true">
+    <circle cx="500" cy="500" r="220"/>
+    <circle cx="500" cy="500" r="320"/>
+    <circle cx="500" cy="500" r="420"/>
+    <circle cx="500" cy="500" r="498"/>
+  </svg>
+  <div class="wrap">
+    <div class="eyebrow fade" style="transition-delay:.1s"><span class="dot"></span><span class="mono">Case study · Lark Project (Meego) · B2B SaaS · Web + Mobile</span></div>
+    <h1 class="title">
+      <span class="line"><span>Lark Project</span></span>
+      <span class="line"><span class="thin">LTC Scenario</span></span>
+    </h1>
+    <div class="hero-sub">
+      <p class="fade">Designing an end-to-end <strong>Lead-to-Cash</strong> sales project management and collaboration platform — turning a DevOps-native tool into a management-driven revenue engine.</p>
+      <div class="meta fade" style="transition-delay:.65s">
+        <div><span class="k">Role</span><span class="v">UX / Product Designer</span></div>
+        <div><span class="k">Platform</span><span class="v">Web app · iOS</span></div>
+        <div><span class="k">Product</span><span class="v">Lark Project · ByteDance</span></div>
+      </div>
+    </div>
+    <div class="hero-wing fade" aria-hidden="true" style="transition-delay:.4s"><img src="/ltc-case/img/hero-mark.webp" alt=""></div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>Lead to Cash</span><span>Sales Project</span><span>Account 360</span><span>Follow-up</span><span>Contract</span><span>Order</span><span>Payment</span><span>AI Sales Assistant</span><span>Workflow Dependencies</span><span>Multi-role Collaboration</span>
+    <span>Lead to Cash</span><span>Sales Project</span><span>Account 360</span><span>Follow-up</span><span>Contract</span><span>Order</span><span>Payment</span><span>AI Sales Assistant</span><span>Workflow Dependencies</span><span>Multi-role Collaboration</span>
+  </div>
+</div>
+
+<!-- ================= BRIEF ================= -->
+<section class="block" id="brief">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">00 — Business brief</div>
+      <div><h2>A project-management platform built for <span class="hl">complex</span> scenarios.</h2></div>
+    </div>
+    <div class="grid-2 brief-grid">
+      <div class="copy reveal">
+        <p class="lead brief-lead">Lark Project (Meego) originated from Douyin and was developed to standardize ByteDancers' work processes and improve efficiency. The ultimate goal is to enable the roles in each process to better transition the states and drive project success. Its industries mainly cover the internet, automotive manufacturing, gaming, and more.</p>
+      </div>
+      <figure class="fig map-fig reveal" data-speed=".04">
+        <div class="fig-frame">
+          <img src="/ltc-case/img/capability-map.webp" alt="Radial capability map of Lark Project: DevOps, Test Execution, R&amp;D Management, Feedback Management, Roadmap Management">
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LTC INTRO ================= -->
+<section class="block ltc-intro" id="ltc">
+  <div class="wrap">
+    <header class="project-head reveal">
+      <h2>Lead to Cash</h2>
+      <p>The LTC project needs to present an end-to-end sales project management and collaboration platform from lead to cash.</p>
+    </header>
+    <figure class="product-shot reveal"><img src="/ltc-case/img/hero-collage.webp" alt="LTC product collage: sales project dashboard, project detail and AI sales assistant on mobile" loading="lazy"></figure>
+  </div>
+</section>
+
+<!-- ================= BACKGROUND ================= -->
+<section class="block" id="background">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">01 — Background</div>
+      <div>
+        <h2>From DevOps into <span class="hl">value monetization</span>.</h2>
+        <p class="lead">Expanded our leading DevOps solution from IPD into adjacent use cases to drive complete value monetization. LTC sits at the base of the stack — delivery &amp; revenue risk management — aligned to IPD alongside DSTE (strategy) and IPMS (go-to-market).</p>
+      </div>
+    </div>
+    <figure class="fig plain-fig reveal" data-speed=".03">
+      <div class="fig-frame">
+        <img src="/ltc-case/img/positioning.webp" alt="Positioning diagram: DevOps → IPD → DSTE / LTC / IPMS">
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= TARGET USERS ================= -->
+<section class="block" id="users">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">02 — Target users</div>
+      <div>
+        <h2>Two roles, one <span class="hl">closed loop</span>.</h2>
+        <p class="lead">Managers control the process; executors carry it out — and each needs something different from the same data.</p>
+      </div>
+    </div>
+    <div class="users reveal">
+      <article class="user-card">
+        <div class="avatars"><img src="/ltc-case/img/av-mgr1.png" alt=""><img src="/ltc-case/img/av-mgr2.png" alt=""></div>
+        <div class="role"><i></i>Manager</div>
+        <h3>Real information, not reports</h3>
+        <p>Get real information about the progress of projects, instead of relying on reports.</p>
+        <div class="names"><span>Business manager</span><span>Sales manager</span></div>
+      </article>
+      <div class="loop-link" aria-hidden="true">
+        <div class="lk to-right">
+          <span>Process control</span>
+          <svg class="ar-h" viewBox="0 0 120 24"><path d="M2 12h108"/><path d="M104 6l8 6-8 6"/></svg>
+          <svg class="ar-v" viewBox="0 0 24 72"><path d="M12 2v60"/><path d="M6 56l6 6 6-6"/></svg>
+        </div>
+        <div class="lk to-left">
+          <span>Execution</span>
+          <svg class="ar-h" viewBox="0 0 120 24"><path d="M118 12H10"/><path d="M16 6l-8 6 8 6"/></svg>
+          <svg class="ar-v" viewBox="0 0 24 72"><path d="M12 70V10"/><path d="M18 16l-6-6-6 6"/></svg>
+        </div>
+      </div>
+      <article class="user-card exec">
+        <div class="avatars"><img src="/ltc-case/img/av-exe1.png" alt=""><img src="/ltc-case/img/av-exe2.png" alt=""><img src="/ltc-case/img/av-exe3.png" alt=""></div>
+        <div class="role"><i></i>Executor</div>
+        <h3>Efficiency in every operation</h3>
+        <p>Focus on the efficiency of specific operations, data entry, and customer information acquisition.</p>
+        <div class="names"><span>Frontline sales</span><span>Solutions expert</span><span>Delivery reps</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= CHALLENGE ================= -->
+<section class="block" id="challenge">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">03 — Challenge</div>
+      <div>
+        <h2 style="max-width:44ch">Ambiguity, complexity, and <span class="hl">conflicting needs</span>.</h2>
+      </div>
+    </div>
+    <div class="cols3 stagger">
+      <div class="col">
+        <span class="idx">A</span>
+        <h3>Ambiguous direction</h3>
+        <div class="pill">‘What’ and ‘what not’ of the product</div>
+        <div class="pill">Key differentiators vs. traditional CRMs</div>
+        <span class="down" aria-hidden="true"><svg viewBox="0 0 16 28"><path d="M8 1v24"/><path d="M2 19l6 6 6-6"/></svg></span>
+        <div class="pill res">Produce plenty of conceptual designs</div>
+      </div>
+      <div class="col">
+        <span class="idx">B</span>
+        <h3>Business complexity</h3>
+        <div class="pill">Front &amp; back end complexity</div>
+        <div class="pill">Domain expertise</div>
+        <span class="down" aria-hidden="true"><svg viewBox="0 0 16 28"><path d="M8 1v24"/><path d="M2 19l6 6 6-6"/></svg></span>
+        <div class="pill res">Rapid onboarding</div>
+      </div>
+      <div class="col">
+        <span class="idx">C</span>
+        <h3>Role conflicts</h3>
+        <div class="pill">Decision-makers need high-level oversight</div>
+        <div class="pill">Frequent users need operational efficiency</div>
+        <span class="down" aria-hidden="true"><svg viewBox="0 0 16 28"><path d="M8 1v24"/><path d="M2 19l6 6 6-6"/></svg></span>
+        <div class="pill res">Balance different needs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= GOAL (dark) ================= -->
+<section class="block dark-sec" id="goal">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">04 — Goal</div>
+      <div>
+        <p class="statement">To deliver a <span class="hl">management-driven</span> LTC solution that closes the end-to-end monetization loop.</p>
+      </div>
+    </div>
+    <div class="pillars stagger">
+      <div class="pillar">
+        <span class="n">01</span>
+        <h3>Fully trackable and measurable</h3>
+        <p>Keep every step of the Lead-to-Cash (LTC) process trackable and measurable.</p>
+      </div>
+      <div class="pillar">
+        <span class="n">02</span>
+        <h3>Eliminate cross-functional silos</h3>
+        <p>Use Lark as the central hub, with automated message cards that align Sales, PM, R&amp;D and managers across functional silos.</p>
+      </div>
+      <div class="pillar">
+        <span class="n">03</span>
+        <h3>From raw data to insights</h3>
+        <p>Deliver AI-powered, top-down analytics so managers can spot hidden risks, and give front-line sales tools for maximum efficiency.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STRATEGY ================= -->
+<section class="block tint-sec" id="strategy">
+  <div class="wrap">
+    <div class="sec-head reveal centered">
+      <div class="num">05 — Strategy</div>
+      <div>
+        <h2>A <span class="hl">3-tier</span> design strategy</h2>
+      </div>
+    </div>
+    <div class="funnel reveal" id="funnel">
+      <div class="trap" aria-hidden="true"></div>
+      <div class="glow" aria-hidden="true"></div>
+      <svg class="links" aria-hidden="true"></svg>
+      <div class="tiers">
+        <div class="tier-row" data-tag="t1"><h3>AI Power</h3><p>Intelligent analytics, automated insights delivery</p></div>
+        <div class="tier-row" data-tag="t2"><h3>Boosting Extensibility</h3><p>Role-specific design, workflow optimization, modular layout</p></div>
+        <div class="tier-row" data-tag="t3"><h3>Strengthening Product Capabilities</h3><p>CRM workflows, ready-to-use templates, visual configuration</p></div>
+      </div>
+      <div class="ftag t1" id="t1"><span>Maximize data actionability</span></div>
+      <div class="ftag t2" id="t2"><span>Unlock new possibilities</span></div>
+      <div class="ftag t3" id="t3"><span>Aligns with mental models</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DESIGN ================= -->
+<section class="block" id="design">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">06 — Design</div>
+    </div>
+
+    <!-- 01 -->
+    <article class="study" id="d1">
+      <div class="study-head reveal"><h3>Focus on <span class="hl">2 high‑frequency</span> work items</h3></div>
+      <div class="gallery reveal" id="gallery" aria-label="Sales Project and Account screens">
+        <figure class="gcard" data-slot="c"><div class="frame"><img src="/ltc-case/img/g-project.webp" alt="Sales Project — Smart City Y2511: stage stepper, Project Launch card, Sales Project 360 overview"></div><figcaption>Sales Project · Smart City – Y2511</figcaption></figure>
+        <figure class="gcard" data-slot="l1"><div class="frame"><img src="/ltc-case/img/g-overview.webp" alt="Account — Overview tab"></div><figcaption>Account · Overview</figcaption></figure>
+        <figure class="gcard" data-slot="l2"><div class="frame"><img src="/ltc-case/img/g-leads.webp" alt="Account — Leads tab"></div><figcaption>Account · Leads</figcaption></figure>
+        <figure class="gcard" data-slot="r1"><div class="frame"><img src="/ltc-case/img/g-followups.webp" alt="Account — Follow-ups tab"></div><figcaption>Account · Follow-ups</figcaption></figure>
+        <figure class="gcard" data-slot="r2"><div class="frame"><img src="/ltc-case/img/g-orders.webp" alt="Account — Orders tab"></div><figcaption>Account · Orders</figcaption></figure>
+      </div>
+    </article>
+
+    <!-- 02 -->
+    <article class="study" id="d2">
+      <div class="study-head reveal"><h3>Expand to <span class="hl">5+ work items</span></h3></div>
+      <div class="ecarousel reveal" aria-label="Work-item detail pages">
+        <div class="erow top"><div class="etrack"><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-contact.webp" alt="Contact · Sining Zhao" loading="lazy"></div></figure><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-followup.webp" alt="Follow-up record" loading="lazy"></div></figure><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-product.webp" alt="Product · NovaStream X1" loading="lazy"></div></figure><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-contact.webp" alt="Contact · Sining Zhao" loading="lazy"></div></figure><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-followup.webp" alt="Follow-up record" loading="lazy"></div></figure><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-product.webp" alt="Product · NovaStream X1" loading="lazy"></div></figure></div></div>
+        <div class="erow bottom"><div class="etrack"><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-order.webp" alt="Order · Flagship Edition License" loading="lazy"></div></figure><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-quote.webp" alt="Quote lines" loading="lazy"></div></figure><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-contract.webp" alt="Contract · Office Suite" loading="lazy"></div></figure><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-payment.webp" alt="Payment · PAY000001" loading="lazy"></div></figure><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-order.webp" alt="Order · Flagship Edition License" loading="lazy"></div></figure><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-quote.webp" alt="Quote lines" loading="lazy"></div></figure><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-contract.webp" alt="Contract · Office Suite" loading="lazy"></div></figure><figure class="ecard"><div class="frame"><img src="/ltc-case/img/e-payment.webp" alt="Payment · PAY000001" loading="lazy"></div></figure></div></div>
+      </div>
+    </article>
+
+    <!-- 03–08: pinned deck -->
+    <div class="deck" id="deck" style="--n:6">
+      <div class="deck-stage">
+        <div class="deck-nav" aria-hidden="true"><span class="cur">01</span><i></i><span class="tot">06</span></div>
+
+        <section class="slide" id="d3">
+          <div class="slide-head"><h3>From mesh nodes to a <span class="hl">linear stepper</span></h3>
+            <ol class="notes stagger">
+              <li><span>01</span>Simplify complex mesh node flows into a <b>user-friendly linear stepper</b>.</li>
+              <li><span>02</span>Integrate Meego's <b>signature milestone nodes</b> into the new diagram.</li>
+            </ol>
+          </div>
+          <div class="slide-fig"><img class="alpha fade" src="/ltc-case/img/p10-ba.webp" alt="Before: branching R&amp;D node flow. After: linear stepper with milestone flags"></div>
+        </section>
+
+        <section class="slide" id="d4">
+          <div class="slide-head"><h3>Layouts driven by <span class="hl">user intent</span></h3><p class="slide-sub">Redesigned page layouts based on user intent to deliver a structured information hierarchy.</p></div>
+          <div class="slide-fig">
+            <div class="hier" id="hier">
+              <figure class="hcomp">
+                <img src="/ltc-case/img/h-ba.webp" alt="Before: generic issue detail form. After: zoned Account detail page">
+                <div class="zbox" aria-hidden="true">
+                  <div class="hz z1" data-z="z1" style="--t:0%;--h:17.2%"></div>
+                  <div class="hz z2" data-z="z2" style="--t:17.2%;--h:6.4%"></div>
+                  <div class="hz z3" data-z="z3" style="--t:23.4%;--h:15%"></div>
+                  <div class="hz z4" data-z="z4" style="--t:38.4%;--h:61.6%"></div>
+                </div>
+              </figure>
+              <ul class="legend">
+                <li data-z="z1" style="--c:#6b5ce7;--t:0%;--h:17.2%"><i></i><div><b>Highest priority info</b><span>Increase visual hierarchy</span></div></li>
+                <li data-z="z2" style="--c:#f06bb3;--t:17.2%;--h:6.4%"><i></i><div><b>Journey Management</b></div></li>
+                <li data-z="z3" style="--c:#f5c445;--t:23.4%;--h:15%"><i></i><div><b>Overview info</b><span>Quick data insights</span></div></li>
+                <li data-z="z4" style="--c:#33b4ff;--t:38.4%;--h:61.6%"><i></i><div><b>Detailed info</b><span>Content zoning<br>Focus on insights</span></div></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" id="d5">
+          <div class="slide-head"><h3>End-to-end <span class="hl">visibility</span> of workflow dependencies</h3></div>
+          <div class="slide-fig"><div class="lflow" data-lflow>
+            <div class="lflow-scroll"><svg class="lflow-svg" viewBox="40 0 1910 720" role="img" aria-label="Master LTC timeline with linked sub-workflows and FS / FF / FC dependency tags"></svg></div>
+          </div></div>
+        </section>
+
+        <section class="slide" id="d6">
+          <div class="slide-head"><h3><span class="hl">AI-driven</span> multi-role collaboration</h3></div>
+          <div class="slide-fig">
+            <div class="rstage">
+              <div class="rrow stagger">
+                <div class="rlabel" style="--x:23.2%"><img src="/ltc-case/img/av-mgr2.png" alt=""><span>Sales Manager</span></div>
+                <div class="rlabel" style="--x:76.8%"><img src="/ltc-case/img/av-exe3.png" alt=""><span>Front-line Sales</span></div>
+              </div>
+              <div class="prow stagger">
+                <span class="rtag" style="--x:11.6%">AI Sales Agent</span>
+                <span class="rtag" style="--x:34.8%">Performance Analysis</span>
+                <span class="rtag" style="--x:65.2%">Account Briefing</span>
+                <span class="rtag" style="--x:88.4%">AI Follow-up Writer</span>
+              </div>
+              <img class="phones" src="/ltc-case/img/d13.webp" alt="Four mobile screens: AI Sales Agent, Performance Analysis, Account Briefing, AI Follow-up Writer">
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" id="d7">
+          <div class="slide-head"><h3>AI Follow-up Writer: <span class="hl">two steps fewer</span></h3>
+            <ol class="notes stagger">
+              <li><span>01</span><b>Efficiency &amp; Reliability:</b> Streamlined the primary workflow by 2 steps, enhanced interface stability, and maximized the viewing area.</li>
+              <li><span>02</span><b>Design Restraint:</b> Adopted a utility-driven approach, minimizing unnecessary visual distractions from AI features.</li>
+            </ol>
+          </div>
+          <div class="slide-fig"><img class="alpha" src="/ltc-case/img/d14.webp" alt="Before and after of the AI follow-up writer mobile flow"></div>
+        </section>
+
+        <section class="slide" id="d8">
+          <div class="slide-head"><h3><span class="hl">AI efficiency</span> boost for project insight</h3></div>
+          <div class="slide-fig"><div class="winshadow"><img class="alpha fade" src="/ltc-case/img/d15.webp?v=2" alt="AI project management workspace with template gallery and Save as template panel"></div></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OUTCOME (placeholder) ================= -->
+<section class="block" id="outcome" hidden>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">07 — Outcome</div>
+      <div><h2>Impact &amp; <span class="hl">reflection</span>.</h2></div>
+    </div>
+    <div class="todo reveal">
+      <b>待补写 · Outcome / Reflection</b>
+      原 PDF 没有这一段。建议补 2–3 个结果指标（如上线范围、采纳团队数、录入效率提升）+ 一段个人反思。
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" id="contact">
+  <div class="wrap">
+    <p class="mono" style="color:rgba(255,255,255,.5);margin-bottom:14px">Let's talk</p>
+    <p class="big">Contact me</p>
+    <ul class="contacts reveal">
+      <li><span class="k">WeChat</span><button class="v copy" type="button" data-copy="Lingdang_ste"><span>Lingdang_ste</span><i>Copy</i></button></li>
+      <li><span class="k">Phone</span><a class="v" href="tel:+8615731701949">+86 157 3170 1949</a></li>
+      <li><span class="k">Email</span><a class="v" href="mailto:whystephanie0712@163.com">whystephanie0712@163.com</a></li>
+    </ul>
+    <div class="row">
+      <span>© 2026 Haoyu Wang · UX Designer</span>
+      <span><a href="#top">Back to top ↑</a></span>
+    </div>
+  </div>
+</footer>
+<button class="back" id="back" aria-label="Back to top">↑</button>
+
+<script is:inline>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // load
+  // always open at the top (the host or the browser may carry over the previous scroll position), unless a section anchor was asked for
+  if('scrollRestoration' in history) history.scrollRestoration='manual';
+  const toTop=()=>{ const t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))); window.scrollTo({top:t?t.getBoundingClientRect().top+scrollY:0,behavior:'instant'}); };
+  toTop(); addEventListener('pageshow',toTop); addEventListener('load',toTop);
+  const setLoaded=()=>document.body.classList.add('loaded');
+  requestAnimationFrame(()=>requestAnimationFrame(setLoaded));
+  addEventListener('load',setLoaded);setTimeout(setLoaded,800); // rAF can stall in background tabs
+
+  // progress + nav state + back
+  const prog=document.getElementById('progress'), nav=document.getElementById('nav'), back=document.getElementById('back');
+  const figs=[...document.querySelectorAll('.fig[data-speed]')];
+  function onScroll(){
+    const h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+    prog.style.transform='scaleX('+(max?h.scrollTop/max:0)+')';
+    nav.classList.toggle('scrolled',h.scrollTop>10);
+    back.classList.toggle('show',h.scrollTop>800);
+    if(!reduce){ // parallax
+      const vh=innerHeight;
+      figs.forEach(f=>{
+        const r=f.getBoundingClientRect(); if(r.bottom<0||r.top>vh) return;
+        const c=(r.top+r.height/2-vh/2)/vh; // -0.5..0.5
+        f.querySelector('img').style.setProperty('--py',(-c*100*parseFloat(f.dataset.speed)).toFixed(2)+'px');
+      });
+    }
+  }
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  back.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+  // reveal
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+  document.querySelectorAll('.reveal,.stagger').forEach(el=>io.observe(el));
+
+  // active nav
+  const links=[...document.querySelectorAll('#navlinks a')], subs=[...document.querySelectorAll('#subnav a')];
+  const secIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const id='#'+e.target.id; links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===id)); } }),{rootMargin:'-40% 0px -55% 0px'});
+  links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean).forEach(el=>secIO.observe(el));
+  const subIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const id='#'+e.target.id; subs.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===id)); } }),{rootMargin:'-35% 0px -55% 0px'});
+  document.querySelectorAll('.study').forEach(s=>subIO.observe(s));
+
+  // cursor
+  const cur=document.getElementById('cursor');
+  if(matchMedia('(hover:hover)').matches && !reduce){
+    let x=0,y=0,cx=0,cy=0;
+    addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;cur.classList.add('on')});
+    document.addEventListener('mouseleave',()=>cur.classList.remove('on'));
+    (function loop(){cx+=(x-cx)*.22;cy+=(y-cy)*.22;cur.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;requestAnimationFrame(loop)})();
+    document.querySelectorAll('a,button,.fig-frame,.tier,.col,.persona').forEach(el=>{el.addEventListener('mouseenter',()=>cur.classList.add('grow'));el.addEventListener('mouseleave',()=>cur.classList.remove('grow'))});
+  }
+  {
+    // Pinned deck: scroll progress -> active slide
+    document.querySelectorAll('.deck').forEach(deck=>{
+      const slides=[...deck.querySelectorAll('.slide')],n=slides.length,cur=deck.querySelector('.deck-nav .cur'),bar=deck.querySelector('.deck-nav i');
+      let last=-1;
+      const upd=()=>{
+        if(matchMedia('(max-width:900px)').matches){slides.forEach(s=>{s.classList.add('active');s.querySelectorAll('.hier,.stagger').forEach(e=>e.classList.add('in'))});return;}
+        const r=deck.getBoundingClientRect(),vh=innerHeight,total=r.height-vh;
+        const p=Math.min(1,Math.max(0,-r.top/total));
+        const i=Math.min(n-1,Math.floor(p*n+1e-6));
+        if(bar)bar.style.setProperty('--p',((p*100)).toFixed(1)+'%');
+        if(i===last)return;last=i;
+        slides.forEach((s,k)=>{s.classList.toggle('active',k===i);s.classList.toggle('past',k<i);
+          s.querySelectorAll('.hier,.stagger').forEach(e=>e.classList.toggle('in',k===i));});
+        if(cur)cur.textContent=String(i+1).padStart(2,'0');
+      };
+      addEventListener('scroll',upd,{passive:true});addEventListener('resize',()=>{last=-1;upd()});upd();
+    });
+    // Design 04: legend <-> zone focus
+    document.querySelectorAll('.hier').forEach(h=>{
+      const set=z=>{if(z)h.dataset.focus=z;else delete h.dataset.focus;};
+      h.querySelectorAll('[data-z]').forEach(el=>{el.addEventListener('mouseenter',()=>set(el.dataset.z));el.addEventListener('mouseleave',()=>set(null));});
+    });
+    // Footer: copy WeChat ID
+    document.querySelectorAll('.contacts .copy').forEach(b=>{
+      b.addEventListener('click',async()=>{const t=b.dataset.copy,tag=b.querySelector('i');
+        try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+        b.classList.add('done');tag.textContent='Copied';setTimeout(()=>{b.classList.remove('done');tag.textContent='Copy'},1600);});
+    });
+    // Design 02 carousel: run only while in view
+    const carIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('paused',!e.isIntersecting)),{rootMargin:'10% 0px 10% 0px'});
+    document.querySelectorAll('.ecarousel').forEach(el=>{el.classList.add('paused');carIO.observe(el)});
+    // Design 01 gallery: hovered card swaps into the center slot, leaves back to its home slot
+    document.querySelectorAll('.gallery').forEach(g=>{
+      const cards=[...g.querySelectorAll('.gcard')];cards.forEach(c=>c.dataset.home=c.dataset.slot);
+      let timer,scrollTimer;
+      addEventListener('scroll',()=>{g.classList.add('no-hover');clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>g.classList.remove('no-hover'),220);},{passive:true});
+      const reset=()=>cards.forEach(c=>{c.dataset.slot=c.dataset.home;c.classList.remove('hot')});
+      cards.forEach(c=>{
+        c.addEventListener('mouseenter',()=>{clearTimeout(timer);if(matchMedia('(max-width:900px)').matches)return;
+          if(c.dataset.slot!==c.dataset.home)return;const center=cards.find(k=>k.dataset.slot==='c');if(center===c)return;
+          const from=c.dataset.slot;cards.forEach(k=>k.classList.remove('hot'));c.classList.add('hot');c.dataset.slot='c';center.dataset.slot=from;});
+      });
+      g.addEventListener('mouseleave',()=>{timer=setTimeout(reset,120)});
+    });
+    // Strategy funnel: glow above trapezoid (below text), anchored connectors, tier→tag link
+    document.querySelectorAll('.funnel').forEach(fn=>{
+      const glow=fn.querySelector('.glow'),svg=fn.querySelector('.links'),sec=fn.closest('.tint-sec');
+      sec.addEventListener('mousemove',e=>{const r=glow.getBoundingClientRect();glow.style.setProperty('--gx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');glow.style.setProperty('--gy',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');glow.style.setProperty('--ga','.24');});
+      sec.addEventListener('mouseleave',()=>{glow.style.setProperty('--gx','50%');glow.style.setProperty('--gy','45%');glow.style.setProperty('--ga','.10');});
+      function draw(){
+        const fr=fn.getBoundingClientRect();svg.innerHTML='';
+        fn.querySelectorAll('.tier-row').forEach(row=>{const tag=fn.querySelector('#'+row.dataset.tag);if(!tag||getComputedStyle(svg).display==='none')return;
+          const h=row.querySelector('h3').getBoundingClientRect(),t=tag.getBoundingClientRect();
+          const right=t.left>h.right; // tag on the right side of text
+          const x1=(right?t.left:t.right)-fr.left, y1=t.top+t.height/2-fr.top;
+          const x2=(right?h.right+12:h.left-12)-fr.left, y2=h.top+h.height/2-fr.top;
+          const cx=(x1+x2)/2;
+          const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+          path.setAttribute('d',`M${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`);svg.appendChild(path);
+          const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',x2);dot.setAttribute('cy',y2);dot.setAttribute('r',2.2);svg.appendChild(dot);});
+      }
+      draw();addEventListener('resize',draw);if(document.fonts)document.fonts.ready.then(draw);
+      fn.querySelectorAll('.tier-row').forEach(row=>{const tag=fn.querySelector('#'+row.dataset.tag);if(!tag)return;
+        row.addEventListener('mouseenter',()=>tag.classList.add('on'));row.addEventListener('mouseleave',()=>tag.classList.remove('on'));});
+    });
+  }
+  if(matchMedia('(hover:hover)').matches && !reduce){
+    // tilt on figures
+    document.querySelectorAll('.fig:not(.no-tilt) .fig-frame').forEach(fr=>{
+      fr.addEventListener('mousemove',e=>{const r=fr.getBoundingClientRect();const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;fr.style.transform=`perspective(1200px) rotateY(${px*4}deg) rotateX(${-py*4}deg)`;fr.style.transition='transform .1s'});
+      fr.addEventListener('mouseleave',()=>{fr.style.transition='transform .8s cubic-bezier(.22,1,.36,1)';fr.style.transform=''});
+    });
+  }
+})();
+</script>
+<script is:inline>
+/* Interactive LTC dependency map: a code rebuild of the master timeline + sub-workflows, in the source image's own coordinates */
+(function(){
+  const host=document.querySelector('[data-lflow]'); if(!host) return;
+  const svg=host.querySelector('svg'), NS='http://www.w3.org/2000/svg';
+  const mk=(t,a,p)=>{const e=document.createElementNS(NS,t); for(const k in a) e.setAttribute(k,a[k]); (p||svg).appendChild(e); return e;};
+  const H=30;
+  // nodes: id, label, x1, x2, cy, group, dot ('half' = in progress)
+  const N=[
+    ['m1','Opportunity establishment',74,268,36],['m2','ATI project approval review',320,520,36,0,'half'],['m3','Requirement confirmation',573,765,36],
+    ['m4','Scheme design',817,941,36],['m5','Bid review',994,1094,36,0,'half'],['m6','Bid',1146,1198,36],['m7','Contract negotiation',1244,1404,36],
+    ['m8','Contract signing',1450,1583,36],['m9','project launch',1636,1755,36],['m10','DR1 Program Budget',1808,2060,36,0,'half'],
+    ['p1','Start',112,173,287,'pb'],['p2','Bid review',205,298,287,'pb','half'],['p3','Bid',331,382,287,'pb'],
+    ['p4','Preliminary estimate development',415,647,244,'pb'],['p5','Proposal & Strategy Meeting',415,647,330,'pb'],
+    ['p6','Budget review',700,816,244,'pb'],['p7','Decision',700,816,330,'pb'],['p8','Contract Preparation',884,1038,287,'pb'],['p9','Contract review',1087,1215,287,'pb'],
+    ['s1','Project launch',1525,1641,322,'sp'],['s2','Contract clearance',1673,1820,322,'sp'],
+    ['s3','Project I',1880,2060,239,'sp'],['s4','Commun',1880,2060,281,'sp'],['s5','Stakeho',1880,2060,322,'sp'],['s6','Identifica',1880,2060,364,'sp'],['s7','Project p',1880,2060,406,'sp'],
+    ['i1','Project launch',1525,1641,588,'pi'],['i2','DR0 pre-investment review',1677,1871,588,'pi'],['i3','Ear',1907,2060,588,'pi']
+  ];
+  const G={pb:{label:'Proposed budget',x1:101,x2:260,cy:203,icon:'#4b63f0',panel:[101,222,1226,352]},
+           cm:{label:'Contract management',x1:1251,x2:1441,cy:203,icon:'#a26bf2',fixed:true},
+           sp:{label:'Sales Project',x1:1514,x2:1648,cy:196,icon:'#14a37f',panel:[1514,217,2060,428]},
+           pi:{label:'Pre-investment project',x1:1514,x2:1708,cy:461,icon:'#14a37f',panel:[1514,483,2060,720]}};
+  const SEQ=[['m1','m2'],['m2','m3'],['m3','m4'],['m4','m5'],['m5','m6'],['m6','m7'],['m7','m8'],['m8','m9'],['m9','m10'],
+    ['p1','p2'],['p2','p3'],['p3','p4'],['p3','p5'],['p4','p6'],['p5','p7'],['p6','p8'],['p7','p8'],['p8','p9'],
+    ['s1','s2'],['s2','s3'],['s2','s4'],['s2','s5'],['s2','s6'],['s2','s7'],['i1','i2'],['i2','i3']];
+  // dependencies: type, from, to, polyline (x,y pairs), tag position, start/end marker
+  const DEP=[
+    {t:'FS',a:'m4',b:'p1',pts:[[880,51],[880,133],[141,133],[141,272]],tag:[404,133],s:'arrow',e:'dot'},
+    {t:'FF',a:'m4',b:'p5',pts:[[880,51],[880,161],[528,161],[528,316]],tag:[681,161],e:'dot'},
+    {t:'FF',a:'m4',b:'p4',pts:[[880,51],[880,190],[528,190],[528,229]],tag:[729,190],e:'dot'},
+    {t:'FF',a:'m5',b:'p6',pts:[[1046,51],[1046,190],[757,190],[757,229]],tag:[960,190],s:'dot',e:'arrow'},
+    {t:'FC',a:'m7',b:'cm',pts:[[1314,51],[1314,175],[1336,175],[1336,188]],tag:[1314,150],s:'dot',e:'arrow'},
+    {t:'FF',a:'cm',b:'m8',pts:[[1363,188],[1363,133],[1518,133],[1518,51]],tag:[1448,133],s:'dot',e:'arrow'},
+    {t:'FS',a:'s1',b:'m9',pts:[[1583,307],[1583,155],[1700,155],[1700,51]],tag:[1645,155],s:'dot',e:'arrow'}
+  ];
+  const COL={FS:['#14a37f','#d6f3ea'],FF:['#e2508c','#fbe1ec'],FC:['#ee9233','#fdefd8']};
+  const byId={}; N.forEach(n=>byId[n[0]]={id:n[0],label:n[1],x1:n[2],x2:n[3],cy:n[4],g:n[5]||null,dot:n[6]||''});
+  const collapsed={pb:false,sp:false,pi:false};
+  const defs=mk('defs',{});
+  Object.entries(COL).forEach(([t,[c]])=>{const m=mk('marker',{id:'la'+t,viewBox:'0 0 8 8',refX:'4',refY:'4',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs); mk('path',{d:'M0.5 1 L7 4 L0.5 7 Z',fill:c},m);});
+  const L={panel:mk('g',{}),seq:mk('g',{}),dep:mk('g',{}),node:mk('g',{}),tag:mk('g',{})};
+  const els={node:{},seq:[],dep:[],head:{},panel:{}};
+  // panels + group headers
+  Object.entries(G).forEach(([k,g])=>{
+    if(g.panel){const [x1,y1,x2,y2]=g.panel; els.panel[k]=mk('rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,rx:4,class:'lf-panel'},L.panel);}
+    const h=mk('g',{class:'lf-head'+(g.fixed?' fixed':''),tabindex:g.fixed?'-1':'0',role:g.fixed?'presentation':'button','data-g':k},L.node);
+    mk('rect',{x:g.x1,y:g.cy-H/2,width:g.x2-g.x1,height:H,rx:4,class:'lf-hbox'},h);
+    h.tri=mk('path',{d:'',class:'lf-tri'},h);
+    mk('rect',{x:g.x1+25,y:g.cy-8,width:16,height:16,rx:4,fill:g.icon},h);
+    mk('path',{d:`M${g.x1+29} ${g.cy-3.5}h8M${g.x1+29} ${g.cy}h8M${g.x1+29} ${g.cy+3.5}h5`,stroke:'#fff','stroke-width':1.4,'stroke-linecap':'round'},h);
+    const t=mk('text',{x:g.x1+48,y:g.cy+4.5,class:'lf-htext'},h); t.textContent=g.label;
+    els.head[k]=h; h.g=k;
+  });
+  // sequence edges
+  const pt=(id,side)=>{const n=byId[id]; return side==='r'?[n.x2,n.cy]:[n.x1,n.cy];};
+  SEQ.forEach(([a,b])=>{const [x1,y1]=pt(a,'r'),[x2,y2]=pt(b,'l'); const d=y1===y2?`M${x1} ${y1}H${x2}`:`M${x1} ${y1}C${x1+(x2-x1)*.55} ${y1} ${x2-(x2-x1)*.55} ${y2} ${x2} ${y2}`;
+    const e=mk('path',{d,class:'lf-seq'},L.seq); e.a=a; e.b=b; els.seq.push(e);});
+  // nodes
+  N.forEach(n=>{const o=byId[n[0]]; const g=mk('g',{class:'lf-node',tabindex:'0','data-id':o.id},L.node);
+    mk('rect',{x:o.x1,y:o.cy-H/2,width:o.x2-o.x1,height:H,rx:H/2,class:'lf-pill'},g);
+    if(o.dot==='half'){mk('circle',{cx:o.x1+13,cy:o.cy,r:4.2,class:'lf-dot half'},g); mk('path',{d:`M${o.x1+13} ${o.cy-4.2}A4.2 4.2 0 0 1 ${o.x1+13} ${o.cy+4.2}Z`,class:'lf-dot-fill'},g);}
+    else mk('circle',{cx:o.x1+13,cy:o.cy,r:4.2,class:'lf-dot'},g);
+    const t=mk('text',{x:o.x1+24,y:o.cy+4.5,class:'lf-text'},g); t.textContent=o.label;
+    els.node[o.id]=g; g.n=o;});
+  // dependency lines + tags
+  DEP.forEach((d,i)=>{const [c,bg]=COL[d.t];
+    const p=mk('path',{class:'lf-dep',stroke:c,'stroke-dasharray':'2.2 3.2','data-t':d.t},L.dep);
+    if(d.s==='arrow') p.setAttribute('marker-start',`url(#la${d.t})`); if(d.e==='arrow') p.setAttribute('marker-end',`url(#la${d.t})`);
+    const ds=mk('circle',{r:3.2,fill:c,class:'lf-depdot'},L.dep), de=mk('circle',{r:3.2,fill:c,class:'lf-depdot'},L.dep);
+    const tg=mk('g',{class:'lf-tag',tabindex:'0','data-t':d.t},L.tag);
+    mk('rect',{x:d.tag[0]-19,y:d.tag[1]-11,width:38,height:22,rx:11,fill:bg},tg);
+    const tt=mk('text',{x:d.tag[0],y:d.tag[1]+4.5,'text-anchor':'middle',fill:c,class:'lf-tagtext'},tg); tt.textContent=d.t;
+    els.dep.push(Object.assign(d,{p,ds,de,tg}));});
+  // text fit: shrink a label that would overflow its pill
+  requestAnimationFrame(()=>Object.values(els.node).forEach(g=>{const t=g.querySelector('text'),o=g.n,room=o.x2-o.x1-34; try{const w=t.getComputedTextLength(); if(w>room&&o.x2<1960) t.setAttribute('textLength',room),t.setAttribute('lengthAdjust','spacingAndGlyphs');}catch(e){}}));
+  // layout pass (group folding re-routes links to the group header)
+  const groupOf=id=>byId[id]?byId[id].g:id;
+  function anchor(id,[x,y]){const g=groupOf(id); if(g&&collapsed[g]){const h=G[g]; return [Math.min(Math.max(x,h.x1+16),h.x2-16),h.cy-H/2];} return [x,y];}
+  function layout(){
+    Object.keys(collapsed).forEach(k=>{const c=collapsed[k], h=els.head[k], g=G[k];
+      h.tri.setAttribute('d',c?`M${g.x1+10} ${g.cy-5}L${g.x1+16} ${g.cy}L${g.x1+10} ${g.cy+5}Z`:`M${g.x1+8} ${g.cy-3}L${g.x1+18} ${g.cy-3}L${g.x1+13} ${g.cy+3}Z`);
+      h.setAttribute('aria-expanded',String(!c)); if(els.panel[k]) els.panel[k].style.display=c?'none':'';});
+    const fixedTri=els.head.cm.tri, gc=G.cm; fixedTri.setAttribute('d',`M${gc.x1+10} ${gc.cy-5}L${gc.x1+16} ${gc.cy}L${gc.x1+10} ${gc.cy+5}Z`);
+    Object.values(els.node).forEach(g=>{g.style.display=g.n.g&&collapsed[g.n.g]?'none':'';});
+    els.seq.forEach(e=>{e.style.display=(collapsed[groupOf(e.a)]||collapsed[groupOf(e.b)])?'none':'';});
+    els.dep.forEach(d=>{const pts=d.pts.map(q=>q.slice()); pts[0]=anchor(d.a,pts[0]); pts[pts.length-1]=anchor(d.b,pts[pts.length-1]);
+      const endY=pts[pts.length-1][1]; if(endY<pts[pts.length-2][1]===false&&groupOf(d.b)&&collapsed[groupOf(d.b)]){pts[1][1]=Math.min(pts[1][1],endY-12);pts[2][1]=pts[1][1];}
+      if(pts.length===4){pts[2][0]=pts[3][0]; pts[1][0]=pts[0][0]; pts[2][1]=pts[1][1];}
+      d.p.setAttribute('d','M'+pts.map(q=>q.join(' ')).join('L'));
+      const s=pts[0],e=pts[pts.length-1]; d.ds.setAttribute('cx',s[0]);d.ds.setAttribute('cy',s[1]);d.de.setAttribute('cx',e[0]);d.de.setAttribute('cy',e[1]);
+      d.ds.style.display=d.s==='dot'?'':'none'; d.de.style.display=d.e==='dot'?'':'none';
+      const mid=pts[1][1]; d.tg.setAttribute('transform',`translate(0 ${mid-d.tag[1]})`);});
+  }
+  // filtering
+  const hidden=new Set();
+  host.querySelectorAll('.lflow-chips button').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.t; hidden.has(t)?hidden.delete(t):hidden.add(t); b.setAttribute('aria-pressed',String(!hidden.has(t)));
+    els.dep.forEach(d=>{const off=hidden.has(d.t); [d.p,d.ds,d.de,d.tg].forEach(e=>e.classList.toggle('off',off));}); clear();}));
+  // highlighting
+  function clear(){svg.classList.remove('focus'); svg.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));}
+  function lightNode(id){const on=new Set([id]); els.seq.forEach(e=>{if(e.a===id||e.b===id){e.classList.add('on');on.add(e.a);on.add(e.b);}});
+    els.dep.forEach(d=>{if(hidden.has(d.t))return; if(d.a===id||d.b===id){[d.p,d.ds,d.de,d.tg].forEach(e=>e.classList.add('on'));on.add(d.a);on.add(d.b);}});
+    on.forEach(n=>{(els.node[n]||els.head[n])&&(els.node[n]||els.head[n]).classList.add('on'); const g=groupOf(n); if(g&&els.head[g]&&collapsed[g]) els.head[g].classList.add('on');}); svg.classList.add('focus');}
+  function lightDep(d){[d.p,d.ds,d.de,d.tg].forEach(e=>e.classList.add('on')); [d.a,d.b].forEach(n=>{const el=els.node[n]&&els.node[n].style.display!=='none'?els.node[n]:els.head[groupOf(n)]||els.head[n]; el&&el.classList.add('on');}); svg.classList.add('focus');}
+  Object.values(els.node).forEach(g=>{const f=()=>{clear();lightNode(g.n.id);}; g.addEventListener('mouseenter',f); g.addEventListener('focus',f); g.addEventListener('click',f);});
+  els.dep.forEach(d=>{const f=()=>{if(hidden.has(d.t))return; clear();lightDep(d);}; [d.tg,d.p].forEach(e=>{e.addEventListener('mouseenter',f); e.addEventListener('click',f);}); d.tg.addEventListener('focus',f);});
+  svg.addEventListener('mouseleave',clear);
+  svg.addEventListener('click',e=>{if(e.target===svg) clear();});
+  Object.entries(els.head).forEach(([k,h])=>{ if(G[k].fixed) return; const t=()=>{collapsed[k]=!collapsed[k]; layout(); clear();};
+    h.addEventListener('click',t); h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t();}});
+    h.addEventListener('mouseenter',()=>{clear(); if(collapsed[k]){ els.dep.forEach(d=>{if(groupOf(d.a)===k||groupOf(d.b)===k) lightDep(d);}); h.classList.add('on'); svg.classList.add('focus');}});});
+  layout();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+---
+/*
+ * ExperienceRuler.astro — work & education as a hand-drawn ruler.
+ * ------------------------------------------------------------------
+ * A wooden ruler marked in years: highlighter strokes above it are
+ * jobs, pencil brackets below it are schools. Everything is visible
+ * at once; hovering a mark or a list row highlights its twin and
+ * fills in the sticky note. The list below carries the same facts,
+ * newest first.
+ *
+ * To edit a role or school, change the `items` array — `from` / `to`
+ * are decimal years (2021.2 ≈ March 2021) and place the mark.
+ */
+const items = [
+  { g: 'w', org: 'Extend', role: 'Product Designer', rg: '2026.05 – Now', from: 2026.37, to: 2026.9, col: '#ee5a4a', lab: 'Extend', anchor: 'end', lx: 1062, ly: 92, ico: '/Aboutme/logos/extend-w.png', dark: true },
+  { g: 'w', org: 'ByteDance · Lark', role: 'Product Designer & PM', rg: '2022.06 – 2026.05', from: 2022.45, to: 2026.37, col: '#5b8cff', lab: 'ByteDance Lark', ly: 140, ico: '/Aboutme/logos/lark.png' },
+  { g: 'w', org: 'Alibaba · DingTalk YiDa', role: 'UX Designer', rg: '2021.03 – 2022.06', from: 2021.2, to: 2022.45, col: '#ff9a3d', lab: 'Alibaba YiDa', ly: 140, ico: '/Aboutme/logos/dingtalk.png', sketch: true },
+  { g: 'w', org: 'Pomegranate Media', role: 'UX Research and Design Intern', rg: '2020', from: 2020.05, to: 2020.95, col: '#fe0036', lab: 'Pomegranate', ly: 92, soft: true, ico: '/Aboutme/logos/pomegranate-t.svg' },
+  { g: 'e', org: 'Brunel University of London', role: 'Master’s · Digital Service Design · UK', rg: '2019 – 2020', from: 2019.67, to: 2020.75, col: '#7a6fd6', lab: 'Brunel', sub: 'Master’s · 2019 – 2020', ico: '/Aboutme/logos/brunel-crest.png' },
+  { g: 'e', org: 'Sookmyung Women’s University', role: 'Exchange · Industrial Design · South Korea', rg: '2016 – 2017', from: 2016.67, to: 2017.5, col: '#3f7fd0', lab: 'Sookmyung', sub: 'Exchange · 2016 – 2017', nest: true, ico: '/Aboutme/logos/sookmyung.png' },
+  { g: 'e', org: 'Yangtze University', role: 'Bachelor’s · Industrial Design · Hubei, China', rg: '2014 – 2018', from: 2014.67, to: 2018.5, col: '#4fa377', lab: 'Yangtze Univ.', sub: 'Bachelor’s · 2014 – 2018', ico: '/Aboutme/logos/yangtze.png' },
+];
+const groups = [
+  { key: 'w', title: 'Work' },
+  { key: 'e', title: 'Education' },
+];
+// the script only needs the drawing fields (logos are read from the rows)
+const marks = items.map(({ ico, ...m }) => m);
+---
+
+<section class="xr" aria-label="Work and education">
+  <div class="xr-eyebrow">Experience &amp; education</div>
+  <h3 class="xr-title">Where I've designed</h3>
+
+  <div class="xr-stage" id="xr-stage">
+    <svg viewBox="0 0 1100 540" role="img" aria-label="A hand-drawn wooden ruler marked in years, with each job and school marked along it">
+      <defs>
+        <filter id="xr-wob" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/></filter>
+        <filter id="xr-wob2" x="-5%" y="-40%" width="110%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter>
+        <filter id="xr-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .55" numOctaves="3" seed="11"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .28  0 0 0 0 .1  0 0 0 .55 -.12"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+        <filter id="xr-sh" x="-5%" y="-30%" width="110%" height="190%"><feGaussianBlur stdDeviation="9"/></filter>
+        <linearGradient id="xr-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d79c"/><stop offset=".5" stop-color="#eac988"/><stop offset="1" stop-color="#dcb56e"/></linearGradient>
+        <linearGradient id="xr-lead" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6c453"/><stop offset="1" stop-color="#eeb23c"/></linearGradient>
+      </defs>
+      <g transform="rotate(-1.1 550 250)">
+        <!-- shadow + ruler body -->
+        <rect x="46" y="222" width="1020" height="84" rx="5" fill="#5a3c10" opacity=".28" filter="url(#xr-sh)"/>
+        <g filter="url(#xr-wob)">
+          <rect x="40" y="200" width="1020" height="84" rx="5" fill="url(#xr-wood)" stroke="#8a6427" stroke-width="1.6"/>
+          <rect x="40" y="200" width="1020" height="84" rx="5" fill="#000" filter="url(#xr-grain)"/>
+          <path d="M44 204 H1056" stroke="#fff7df" stroke-width="2" opacity=".7"/>
+          <path d="M44 280 H1056" stroke="#8a6427" stroke-width="1.2" opacity=".5"/>
+          <circle cx="1040" cy="262" r="7" fill="#f9f9f7" stroke="#8a6427" stroke-width="1.4"/>
+          <g id="xr-ticks" stroke="#4a3415" stroke-linecap="round"></g>
+        </g>
+        <g id="xr-nums" class="xr-hw" font-size="27" font-weight="700" fill="#4a3415" text-anchor="middle"></g>
+        <text x="58" y="274" class="xr-hw" font-size="17" fill="#8a6427">years · made by hand</text>
+        <!-- job + school marks (drawn by the script below) -->
+        <g id="xr-marks"></g>
+        <!-- tracing paper with a pencil wireframe of a dashboard -->
+        <g id="xr-paper" transform="translate(800 350) rotate(4) scale(.9)">
+          <rect x="0" y="0" width="286" height="178" rx="3" fill="#fff" fill-opacity=".62" stroke="#cfc9bb" stroke-width="1"/>
+          <rect x="-16" y="-9" width="54" height="18" fill="#ee5a4a" opacity=".45" transform="rotate(-24 10 0)"/>
+          <g class="xr-wf" fill="none" stroke="#5f5a52" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" filter="url(#xr-wob2)">
+            <rect x="14" y="14" width="258" height="150" rx="4"/>
+            <path d="M14 34H272M24 24h34M196 24h20M224 24h20M252 24h12"/>
+            <path d="M206 34V164M216 48h44M216 60h30M216 80h44M216 92h36M216 104h44M216 124h44M216 136h24"/>
+            <rect x="24" y="44" width="52" height="26" rx="3"/><rect x="84" y="44" width="52" height="26" rx="3"/><rect x="144" y="44" width="52" height="26" rx="3"/>
+            <path d="M30 54h18M30 62h30M90 54h18M90 62h30M150 54h18M150 62h30"/>
+            <rect x="24" y="80" width="104" height="74" rx="3"/>
+            <path d="M32 138l16-22 14 12 16-30 14 18 14-8"/>
+            <rect x="136" y="80" width="60" height="74" rx="3"/>
+            <path d="M146 146v-22M158 146v-40M170 146v-30M182 146v-14M142 146h48"/>
+          </g>
+        </g>
+        <!-- pencil resting on the paper -->
+        <g transform="translate(826 528) rotate(-5) scale(.9)" filter="url(#xr-wob2)">
+          <rect x="0" y="0" width="230" height="15" rx="2" fill="url(#xr-lead)" stroke="#9a6b12" stroke-width="1.2"/>
+          <path d="M0 5H230M0 10H230" stroke="#c98f1c" stroke-width="1" opacity=".7"/>
+          <rect x="230" y="0" width="15" height="15" fill="#c9ccd3" stroke="#7d8088" stroke-width="1.2"/>
+          <rect x="245" y="0" width="22" height="15" rx="5" fill="#f2a2a0" stroke="#b56664" stroke-width="1.2"/>
+          <path d="M0 0 L-28 7.5 L0 15Z" fill="#f1dcb8" stroke="#9a6b12" stroke-width="1.2"/>
+          <path d="M-28 7.5 L-19 5 V10Z" fill="#3a3a3a"/>
+        </g>
+      </g>
+    </svg>
+    <div class="xr-note" id="xr-note" aria-hidden="true"></div>
+  </div>
+
+  <div class="xr-list">
+    {groups.map((grp) => (
+      <div class="xr-group">
+        <div class="xr-grp">{grp.title}</div>
+        {items.map((x, i) => x.g === grp.key && (
+          <div class="xr-row" data-i={i}>
+            <div class:list={['xr-ic', { dk: x.dark }]}><img src={x.ico} alt="" loading="lazy" /></div>
+            <div><b>{x.org}</b><small>{x.role}</small></div>
+            <div class="xr-dt">{x.rg}</div>
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+</section>
+
+<style is:global>
+  @font-face{font-family:"Caveat";font-style:normal;font-weight:500;font-display:swap;src:url(/ltc-case/fonts/Caveat.woff2) format("woff2")}
+  @font-face{font-family:"Caveat";font-style:normal;font-weight:700;font-display:swap;src:url(/ltc-case/fonts/Caveat-Bold.woff2) format("woff2")}
+
+  .xr { max-width: 1080px; margin: 64px auto 0; padding: 0 24px 72px; color: #2a2622; }
+  .xr-eyebrow { font-size: 0.74rem; letter-spacing: 0.2em; text-transform: uppercase; color: #7a716a; }
+  .xr-title { font-size: clamp(1.6rem, 3vw, 2.25rem); font-weight: 300; letter-spacing: -0.015em; margin: 6px 0 4px; }
+
+  .xr-stage { position: relative; }
+  .xr-stage svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .xr-hw { font-family: "Caveat", "Bradley Hand", "Segoe Print", cursive; }
+  .xr-m { cursor: default; transition: opacity .25s; }
+  .xr-m .xr-hl { transition: opacity .25s; }
+  .xr-stage.has .xr-m { opacity: .35; }
+  .xr-stage.has .xr-m.on { opacity: 1; }
+  .xr-m.on .xr-hl { opacity: .95; }
+  #xr-paper .xr-wf { opacity: .5; transition: opacity .4s, stroke .4s; }
+  .xr-stage.sketch #xr-paper .xr-wf { opacity: 1; stroke: #2a2622; }
+
+  .xr-note {
+    position: absolute; left: 1.5%; top: 2%; width: 31%; min-height: 27%;
+    padding: 16px 18px 18px; background: #fff3a8; transform: rotate(-2.2deg);
+    box-shadow: 0 14px 22px -14px rgba(90,70,10,.55), inset 0 -18px 24px -22px rgba(120,95,10,.35);
+    font-family: "Caveat", "Bradley Hand", cursive; color: #3a321c;
+  }
+  .xr-note::before { content: ""; position: absolute; left: 38%; top: -12px; width: 24%; height: 24px; background: rgba(238,90,74,.55); transform: rotate(2deg); }
+  .xr-note b { display: block; font-size: 26px; line-height: 1.05; font-weight: 700; }
+  .xr-note i { display: block; font-style: normal; font-size: 19px; color: #7a6a2e; margin-top: 2px; }
+  .xr-note p { font-size: 20px; line-height: 1.2; margin-top: 8px; }
+  .xr-note.pop { animation: xr-pop .35s cubic-bezier(.16,1,.3,1); }
+  @keyframes xr-pop { from { transform: rotate(-6deg) scale(.94); } to { transform: rotate(-2.2deg); } }
+  .xr-nlogo { float: right; position: relative; width: 38px; height: 38px; margin: -2px -4px 6px 10px; border-radius: 9px; background: #fff; box-shadow: 0 0 0 1px rgba(90,70,10,.18), 0 4px 8px -4px rgba(90,70,10,.5); transform: rotate(4deg); overflow: hidden; }
+  .xr-nlogo.dk { background: #0d0d0f; }
+  .xr-nlogo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+  .xr-nlogo.dk img { padding: 4px; }
+
+  .xr-list { max-width: 960px; margin: 10px auto 0; }
+  .xr-group + .xr-group { margin-top: 22px; }
+  .xr-grp { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: #7a716a; padding-bottom: 6px; border-bottom: 1px solid #2a2622; }
+  .xr-row { display: grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: 14px; align-items: center; padding: 11px 0; border-bottom: 1px solid rgba(42,38,34,.12); }
+  .xr-ic { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; position: relative; background: #fff; box-shadow: 0 0 0 1px rgba(42,38,34,.12); transition: transform .5s cubic-bezier(.16,1,.3,1); }
+  .xr-ic.dk { background: #0d0d0f; }
+  .xr-ic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 7px; }
+  .xr-ic.dk img { padding: 5px; }
+  .xr-row.on .xr-ic { transform: rotate(-8deg) scale(1.08); }
+  .xr-row b { display: block; font-size: 17px; font-weight: 500; line-height: 1.25; letter-spacing: -.005em; }
+  .xr-row small { display: block; font-size: 14px; font-weight: 400; color: #7a716a; margin-top: 2px; }
+  .xr-dt { font-size: 13.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #7a716a; white-space: nowrap; text-align: right; }
+
+  /* On phones the ruler's handwriting gets too small to read — the list carries everything. */
+  @media (max-width: 640px) {
+    .xr-stage { display: none; }
+    .xr-list { margin-top: 20px; }
+    .xr-row { grid-template-columns: 48px minmax(0,1fr); }
+    .xr-dt { grid-column: 2; text-align: left; margin-top: -8px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .xr *, .xr-note.pop { transition: none !important; animation: none !important; }
+  }
+</style>
+
+<script is:inline define:vars={{ marks }}>
+(function () {
+  var stage = document.getElementById('xr-stage');
+  if (!stage || stage.dataset.ready) return;
+  stage.dataset.ready = '1';
+  var NS = 'http://www.w3.org/2000/svg', Y0 = 2014, PX = 1020 / 13, X0 = 40;
+  function px(y) { return X0 + (y - Y0) * PX; }
+  function el(t, a, p) { var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  var ticks = document.getElementById('xr-ticks'), nums = document.getElementById('xr-nums');
+  for (var m = 0; m <= 13 * 12; m++) {
+    var x = X0 + m * PX / 12, L = m % 12 === 0 ? 30 : (m % 6 === 0 ? 20 : 11);
+    el('path', { d: 'M' + x.toFixed(1) + ' 201v' + L, 'stroke-width': m % 12 === 0 ? 2 : 1.2 }, ticks);
+    if (m % 12 === 0 && m < 156) el('text', { x: x + 3, y: 254 }, nums).textContent = "'" + String(Y0 + m / 12).slice(2);
+  }
+  var g0 = document.getElementById('xr-marks'), note = document.getElementById('xr-note'), all = [];
+  var INK = '#2a2622', SUB = '#6b625b', W2 = 'url(#xr-wob2)';
+  marks.forEach(function (x, i) {
+    var g = el('g', { class: 'xr-m' }, g0), a = px(x.from), b = px(x.to), c = (a + b) / 2;
+    if (x.g === 'w') {
+      el('path', { class: 'xr-hl', d: 'M' + (a + 3) + ' 178 C' + (a + (b - a) * .3) + ' 173 ' + (a + (b - a) * .7) + ' 182 ' + (b - 3) + ' 176', stroke: x.col, 'stroke-width': 14, 'stroke-linecap': 'round', fill: 'none', opacity: x.soft ? .4 : .6 }, g);
+      var tx = x.lx || c, ty = x.ly, an = x.anchor || 'middle';
+      el('text', { class: 'xr-hw', x: tx, y: ty, 'font-size': 26, 'font-weight': 700, fill: INK, 'text-anchor': an }, g).textContent = x.lab;
+      el('text', { class: 'xr-hw', x: tx, y: ty + 20, 'font-size': 18, fill: SUB, 'text-anchor': an }, g).textContent = x.rg;
+      if (ty < 120) el('path', { d: x.anchor ? ('M' + (tx - 34) + ' ' + (ty + 28) + ' q14 20 ' + (c - tx + 40) + ' 44 m-9 -9 l9 9 l-12 4') : ('M' + c + ' ' + (ty + 28) + ' v34 m-6 -8 l6 8 l6 -8'), stroke: INK, 'stroke-width': 1.8, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', filter: W2 }, g);
+      el('rect', { x: Math.min(a, tx - (x.anchor ? 110 : 70)), y: ty - 24, width: Math.max(b - a, 150), height: 196 - ty, fill: 'transparent' }, g);
+    } else {
+      var yy = x.nest ? 318 : 300;
+      el('path', { class: 'xr-hl', d: 'M' + a + ' ' + (yy - 4) + 'v12 H' + b + 'v-12', stroke: x.col, 'stroke-width': 2.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none', opacity: .9, filter: W2 }, g);
+      var lx = x.nest ? c + 118 : (x.to < 2019 ? c - 64 : c), ly = x.nest ? 398 : (x.to < 2019 ? 352 : 342);
+      if (x.nest) el('path', { d: 'M' + (c + 26) + ' 334 q10 40 44 52', stroke: x.col, 'stroke-width': 1.6, fill: 'none', filter: W2 }, g);
+      el('text', { class: 'xr-hw', x: lx, y: ly, 'font-size': 24, 'font-weight': 700, fill: INK, 'text-anchor': 'middle' }, g).textContent = x.lab;
+      el('text', { class: 'xr-hw', x: lx, y: ly + 20, 'font-size': 18, fill: SUB, 'text-anchor': 'middle' }, g).textContent = x.sub || x.rg;
+      el('rect', { x: Math.min(a, lx - 100), y: x.nest ? 314 : 292, width: Math.max(b - a, 200), height: x.nest ? 110 : 84, fill: 'transparent' }, g);
+    }
+    var r = document.querySelector('.xr-row[data-i="' + i + '"]'), img = r && r.querySelector('img');
+    var o = { g: g, r: r, x: x, ico: img ? img.getAttribute('src') : '' };
+    all.push(o);
+    [g, r].forEach(function (n) {
+      if (!n) return;
+      n.addEventListener('mouseenter', function () { act(o); });
+      n.addEventListener('mouseleave', function () { act(null); });
+    });
+  });
+  function add(tag, cls, txt, p) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; p.appendChild(e); return e; }
+  function act(o) {
+    stage.classList.toggle('has', !!o);
+    stage.classList.toggle('sketch', !!(o && o.x.sketch));
+    all.forEach(function (e) { e.g.classList.toggle('on', e === o); if (e.r) e.r.classList.toggle('on', e === o); });
+    note.classList.remove('pop'); void note.offsetWidth; note.classList.add('pop');
+    note.textContent = '';
+    if (o) {
+      if (o.ico) { var s = add('span', 'xr-nlogo' + (o.x.dark ? ' dk' : ''), '', note), im = add('img', '', '', s); im.src = o.ico; im.alt = ''; }
+      add('b', '', o.x.org, note); add('i', '', o.x.rg, note); add('p', '', o.x.role, note);
+    } else {
+      add('b', '', '5+ years in product design', note); add('i', '', '2 big-tech chapters: ByteDance & Alibaba', note); add('p', '', 'Point at a mark or a row.', note);
+    }
+  }
+  act(null);
+})();
+</script>

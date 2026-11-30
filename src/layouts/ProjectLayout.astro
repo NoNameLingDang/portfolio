@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import FlowerCursor from '../components/FlowerCursor.astro';
 
 interface Props {
   tag: string;
@@ -23,8 +24,11 @@ const hasSidebar = Astro.slots.has('sidebar');
   <body>
     <div class="grain"></div>
 
+    <!-- Flower-shaped custom cursor -->
+    <FlowerCursor />
+
     <nav class="top-nav">
-      <a href="/" class="back-btn">
+      <a href="/#works" class="back-btn">
         <span class="back-arrow">←</span>
         <span>Back</span>
       </a>
@@ -66,8 +70,16 @@ const hasSidebar = Astro.slots.has('sidebar');
 
     <footer class="project-footer">
       <span>© 2026 Haoyu Wang · Crafted with care.</span>
-      <a href="/" class="footer-back">← All Works</a>
+      <a href="/#works" class="footer-back">← All Works</a>
     </footer>
+    <script is:inline>
+  (function(){
+  // always open at the top (the host or the browser may carry over the previous scroll position), unless a section anchor was asked for
+  if('scrollRestoration' in history) history.scrollRestoration='manual';
+  const toTop=()=>{ const t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))); window.scrollTo({top:t?t.getBoundingClientRect().top+scrollY:0,behavior:'instant'}); };
+  toTop(); addEventListener('pageshow',toTop); addEventListener('load',toTop);
+  })();
+    </script>
   </body>
 </html>
 

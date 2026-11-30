@@ -1,0 +1,504 @@
+---
+/*
+ * About.astro — the About-me content block.
+ * ------------------------------------------------------------------
+ * Reused on the home page (#about, reached by scrolling) and on the
+ * standalone /about page. Sections: photo gallery → header (name,
+ * contacts + bio) → Experience (hand-drawn ruler, see ExperienceRuler.astro).
+ *
+ * The earlier scroll-driven sticky timeline is kept below but switched
+ * off — set SHOW_OLD_TIMELINE to true to bring it back.
+ *
+ * Placeholder images live in /public/Aboutme/ — swap them for real
+ * photos (same names, or edit the arrays below).
+ */
+import ExperienceRuler from './ExperienceRuler.astro';
+
+// Old experience timeline (two big panels). Kept for reference; off by default.
+const SHOW_OLD_TIMELINE = false;
+
+// Real photos (originals in image-originals/home/, resized copies here).
+// The old placeholders photo-1…7.svg are still in /public/Aboutme/.
+// With 6 photos the 4th sits on top of the stack.
+const photos = [
+  '/Aboutme/me-1.jpg', '/Aboutme/me-2.jpg', '/Aboutme/me-3.jpg',
+  '/Aboutme/me-4.jpg', '/Aboutme/me-5.jpg', '/Aboutme/me-6.jpg',
+];
+const mid = (photos.length - 1) / 2;
+
+// Coloured photo frames (same pastels as the old placeholder cards).
+// Set PHOTO_FRAMES to false to go back to plain photos without a border.
+const PHOTO_FRAMES = true;
+const frames = [
+  ['#ffd9c0', '#ffb59b'], // peach
+  ['#c9e4ff', '#9fc6f5'], // blue
+  ['#e6dcff', '#c4b0f0'], // lavender
+  ['#cdeede', '#a3d9bf'], // mint
+  ['#ffe1ef', '#f7b8d4'], // pink
+  ['#fff0c2', '#ffd98a'], // yellow
+];
+
+// icon: inline SVG path(s) drawn on a 24×24 stroke grid.
+// Entries with `copy` copy their value to the clipboard on click;
+// entries with `href` open in a new tab.
+const contact = [
+  {
+    label: 'Email',
+    value: 'whystephanie0712@163.com',
+    copy: true,
+    icon: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  },
+  {
+    label: 'LinkedIn',
+    value: 'stephanie-why',
+    href: 'https://www.linkedin.com/in/stephanie-why/',
+    icon: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>',
+  },
+  {
+    label: 'WeChat',
+    value: 'Lingdang_ste',
+    copy: true,
+    icon: '<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5Z"/>',
+  },
+];
+
+// reverse-chronological: newest first (shown by default; scroll down → older)
+const experience = [
+  {
+    year: '2022',
+    span: '2026 – 2022',
+    range: '2022.06 – 2026.05',
+    org: 'ByteDance · Lark',
+    role: 'UX Designer & PM',
+    blurb: `Led end-to-end design for multiple initiatives across Lark Project and Lark People, specializing in translating complex enterprise logic into intuitive user experiences. Beyond design, I drove product growth as a part-time PM, leveraged Vibe-coding for rapid validation of AI concepts, and secured multiple design patents.`,
+    nodeLabel: `Lark — UX Designer & PM.`,
+    img: '/Aboutme/exp-bytedance.svg',
+  },
+  {
+    year: '2021',
+    span: '2022 – 2021',
+    range: '2021.03 – 2022.06',
+    org: 'Alibaba · DingTalk YiDa',
+    role: 'UX Designer',
+    blurb: `Led design for the DingTalk YiDa data module (processing, management, dashboards). Delivered competitive design solutions that resolved core business issues; the revamp remains in active use today.`,
+    nodeLabel: `DingTalk YiDa — data module.`,
+    img: '/Aboutme/exp-alibaba.svg',
+  },
+];
+---
+
+<div class="about-content" id="about">
+  <!-- Photo stack: fans out into a row on hover -->
+  <section class="about-gallery" aria-label="Photos of Haoyu">
+    <div class="photo-fan">
+      {photos.map((src, i) => (
+        <figure class:list={['about-photo', { framed: PHOTO_FRAMES }]} style={`--fa:${frames[i % frames.length][0]}; --fb:${frames[i % frames.length][1]}; --i:${i - mid}; z-index:${photos.length * 2 - Math.round(Math.abs(i - mid) * 2) + (i > mid ? 1 : 0)};`}>
+          <img src={src} alt="" loading="lazy" />
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <header class="about-header">
+    <div class="about-id">
+      <h2 class="about-name">Haoyu Wang</h2>
+      <p class="about-role">Product Designer</p>
+    </div>
+    <div class="about-lede">
+      <ul class="about-contact">
+        {contact.map((c) => {
+          const Tag = c.href ? 'a' : 'button';
+          return (
+            <li>
+              <Tag
+                class="ct-row"
+                href={c.href}
+                target={c.href ? '_blank' : undefined}
+                rel={c.href ? 'noopener' : undefined}
+                type={c.href ? undefined : 'button'}
+                data-copy={c.copy ? c.value : undefined}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" set:html={c.icon} />
+                <span class="ct-key">{c.label}</span>
+                <span>
+                  <span class="ct-val">{c.value}</span>
+                  <span class="ct-tip" aria-live="polite">{c.href ? 'open ↗' : 'copy'}</span>
+                </span>
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+      <p class="about-bio">
+        Five years designing enterprise tools — Lark at ByteDance, Yida at Alibaba, and now Extend.
+        At Lark I doubled as a PM. I work best where things are <mark>complex and ambiguous</mark>:
+        need first, system always, details last to leave. With AI, I take ideas all the way to working product.
+      </p>
+    </div>
+  </header>
+
+  <!-- Experience — hand-drawn ruler + list -->
+  <ExperienceRuler />
+
+  <!-- Old experience — scroll-driven sticky timeline (off unless SHOW_OLD_TIMELINE) -->
+  {SHOW_OLD_TIMELINE && (
+  <section class="about-block xp-feature-block">
+    <div class="xp-scroll" style={`--n:${experience.length}`}>
+      <div class="xp-sticky">
+        <div class="xp-stage">
+          {experience.map((x, i) => (
+            <article class="xp-panel" data-panel={i}>
+              <div class="xp-panel-text">
+                <span class="xp-chapter">
+                  <span class="xp-chapter-dot"></span>Work Experience<span class="xp-chapter-rule"></span>
+                </span>
+                <div class="xp-year">{x.span}</div>
+                <span class="xp-range">{x.range}</span>
+                <div class="xp-body">
+                  <h4 class="xp-headline">{x.org} · {x.role}</h4>
+                  <p class="xp-blurb">{x.blurb}</p>
+                </div>
+              </div>
+              <div class="xp-panel-media">
+                <div class="xp-photo">
+                  <img src={x.img} alt="" loading="lazy" />
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+      </div>
+    </div>
+  </section>
+  )}
+</div>
+
+<style>
+  .about-content {
+    --ink: #2a2622;
+    --muted: #7a716a;
+    --soft: #4a443d;
+    --line: rgba(42, 38, 34, 0.12);
+    padding-top: 40px;
+    /* sit above the fixed FlowerBackground canvas (z-index:1), like Hero/Works */
+    position: relative;
+    z-index: 10;
+    /* same translucent cream wash as the Works section, so the colorful
+       canvas reads softly and About connects seamlessly with the work above */
+    background: rgba(249, 249, 247, 0.72);
+  }
+
+  /* ── Photo gallery: fanned stack → full-width row on hover ── */
+  .about-gallery {
+    width: 100%;
+    height: 320px;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+  .photo-fan { position: relative; width: 100%; height: 100%; }
+  .about-photo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 168px;
+    height: 210px;
+    margin: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #ece9e4;
+    box-shadow: 0 14px 34px rgba(42, 38, 34, 0.18);
+    transform: translate(-50%, -50%) translateX(calc(var(--i) * 22px)) rotate(calc(var(--i) * 6deg));
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+    will-change: transform;
+  }
+  .about-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+  .about-photo.framed {
+    padding: 7px;
+    background: linear-gradient(145deg, var(--fa), var(--fb));
+  }
+  .about-photo.framed img { border-radius: 12px; }
+  .about-gallery:hover .about-photo {
+    transform: translate(-50%, -50%) translateX(calc(var(--i) * 188px)) rotate(0deg) scale(1.02);
+    box-shadow: 0 18px 40px rgba(42, 38, 34, 0.16);
+  }
+
+  /* ── Header: name row → one row of contacts → bio, all on the same left edge ── */
+  .about-header { max-width: 1080px; margin: 56px auto 0; padding: 0 24px; }
+  .about-id { padding-bottom: 22px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .about-name {
+    font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--ink);
+  }
+  .about-role { margin-top: 8px; font-size: 0.94rem; color: var(--muted); }
+  .about-lede { display: grid; gap: 22px; }
+
+  /* contact: light rows — click to copy, or open in a new tab */
+  .about-contact { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 64px; }
+  .ct-row {
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+    padding: 6px 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.94rem;
+    position: relative;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .ct-row svg {
+    width: 17px; height: 17px;
+    fill: none; stroke: var(--muted); stroke-width: 1.6;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .ct-key { font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .ct-val {
+    padding-bottom: 1px;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.3s ease;
+  }
+  .ct-row:hover .ct-val, .ct-row:focus-visible .ct-val { background-size: 100% 1px; }
+  .ct-tip {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin-left: 8px;
+    white-space: nowrap;
+    font-family: "Caveat", "Bradley Hand", cursive;
+    font-size: 1.12rem;
+    color: #b0553f;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .ct-row:hover .ct-tip, .ct-row:focus-visible .ct-tip, .ct-row.is-copied .ct-tip { opacity: 1; }
+  .ct-row:focus-visible { outline: 2px solid #F0936D; outline-offset: 3px; }
+
+  /* ── Intro prose ── */
+  .about-bio {
+    position: relative;
+    z-index: 0;
+    max-width: 30em;
+    font-size: clamp(1.15rem, 1.9vw, 1.5rem);
+    line-height: 1.5;
+    font-weight: 300;
+    color: var(--ink);
+  }
+  /* one highlighter stroke, same hand as the ruler below */
+  .about-bio mark { position: relative; background: none; color: inherit; white-space: nowrap; }
+  .about-bio mark::after {
+    content: '';
+    position: absolute;
+    left: -3px; right: -3px; bottom: 0.08em;
+    height: 0.48em;
+    background: #ff9a3d;
+    opacity: 0.42;
+    border-radius: 6px 3px 7px 4px;
+    transform: rotate(-0.6deg);
+    z-index: -1;
+  }
+
+  @media (max-width: 820px) {
+    .about-contact { flex-direction: column; gap: 2px; }
+  }
+
+  /* ── Experience: scroll-driven sticky timeline ── */
+  .xp-feature-block { max-width: 1080px; margin: 56px auto 0; padding: 0 24px; }
+
+  .xp-scroll { position: relative; }
+  .xp-stage { position: relative; display: flex; flex-direction: column; gap: clamp(56px, 7vw, 96px); }
+  .xp-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 56px;
+    align-items: center;
+  }
+  .xp-panel + .xp-panel { padding-top: clamp(48px, 6vw, 80px); border-top: 1px solid var(--line); }
+  .xp-panel + .xp-panel .xp-chapter { visibility: hidden; height: 0; margin: 0; }
+
+  .xp-chapter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.72rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+  .xp-chapter-dot { width: 7px; height: 7px; border-radius: 50%; background: #F0936D; flex-shrink: 0; }
+  .xp-chapter-rule { flex: 1; height: 1px; background: var(--line); }
+
+  .xp-year {
+    font-size: clamp(2rem, 4.2vw, 3.4rem);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .xp-range {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.88rem;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .xp-body {
+    margin-top: 20px;
+    padding-left: 22px;
+    border-left: 2px solid var(--line);
+  }
+  /* org · role — the key info, now the headline */
+  .xp-headline {
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  .xp-blurb {
+    margin-top: 16px;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: #6a635c;
+    font-weight: 300;
+    max-width: 48ch;
+  }
+
+  .xp-panel-media { position: relative; }
+  .xp-photo {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #ece9e4;
+    box-shadow: 0 20px 48px rgba(42, 38, 34, 0.16);
+  }
+  .xp-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* scrubber */
+  .xp-scrub { position: relative; }
+  .xp-scrub-track {
+    list-style: none;
+    display: flex;
+    gap: clamp(48px, 12vw, 150px);
+    position: relative;
+    padding-top: 6px;
+  }
+  .xp-scrub-track::before {
+    content: '';
+    position: absolute;
+    left: 7px; right: 0;
+    top: 13px;
+    height: 2px;
+    background: var(--line);
+  }
+  .xp-node {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex: 0 0 auto;
+    width: min(300px, 56vw);
+  }
+  .xp-node-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid #b8b0a8;
+    background: #f9f9f7;
+    transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+  }
+  .xp-node.is-active .xp-node-dot {
+    background: #F0936D;
+    border-color: #F0936D;
+    transform: scale(1.12);
+  }
+  .xp-node-year {
+    font-size: clamp(1.25rem, 2.6vw, 1.7rem);
+    font-weight: 600;
+    line-height: 1;
+    color: #cdc6bf;
+    margin-top: 18px;
+    letter-spacing: -0.01em;
+    transition: color 0.3s ease;
+  }
+  .xp-node.is-active .xp-node-year { color: var(--ink); }
+  .xp-node-label {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: #b3aaa1;
+    margin-top: 8px;
+    transition: color 0.3s ease;
+  }
+  .xp-node.is-active .xp-node-label { color: #6a635c; }
+  .xp-node:hover .xp-node-year { color: #8a8077; }
+  .xp-node:focus-visible { outline: 2px solid #F0936D; outline-offset: 4px; border-radius: 6px; }
+
+  .xp-hint {
+    display: block;
+    margin-top: 22px;
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #b3aaa1;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 720px) {
+    .about-gallery { height: 280px; }
+    .about-photo { width: 132px; height: 165px; }
+    .about-gallery:hover .about-photo {
+      transform: translate(-50%, -50%) translateX(calc(var(--i) * 92px)) rotate(0deg) scale(1.02);
+    }
+    /* a panel + scrubber is taller than a phone screen, so the sticky
+       scroll-through overflows upward — stack every role in flow instead */
+    .xp-scroll { height: auto; }
+    .xp-sticky { position: static; height: auto; display: block; }
+    .xp-stage { display: flex; flex-direction: column; gap: 56px; }
+    .xp-panel,
+    .xp-panel.is-active { display: grid; grid-template-columns: 1fr; gap: 24px; animation: none; }
+    .xp-panel + .xp-panel .xp-chapter { display: none; }
+    .xp-panel-media { order: -1; }
+    .xp-scrub { display: none; }
+  }
+</style>
+
+<script>
+  // Contact rows with data-copy copy their value (email, WeChat ID).
+  function initContactCopy() {
+    document.querySelectorAll<HTMLElement>('.ct-row[data-copy]').forEach((row) => {
+      if (row.dataset.bound) return;
+      row.dataset.bound = '1';
+      const tip = row.querySelector<HTMLElement>('.ct-tip');
+      row.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(row.dataset.copy!);
+        } catch {
+          return;
+        }
+        row.classList.add('is-copied');
+        if (tip) tip.textContent = 'copied!';
+        setTimeout(() => {
+          row.classList.remove('is-copied');
+          if (tip) tip.textContent = 'copy';
+        }, 1400);
+      });
+    });
+  }
+  initContactCopy();
+  document.addEventListener('astro:after-swap', initContactCopy);
+</script>

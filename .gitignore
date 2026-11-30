@@ -22,3 +22,8 @@ pnpm-debug.log*
 # editors
 .vscode/
 .idea/
+
+# local-only folders (not part of the published site)
+Claude outputs/
+portfolio-site/
+image-originals/

@@ -1,0 +1,477 @@
+---
+/*
+ * lark-tasks-ai.astro — Lark Tasks · AI task extraction (PM + design exploration).
+ * ------------------------------------------------------------------
+ * Built on the same case-study system as lark-project.astro (shared
+ * stylesheet in src/styles/case-study.css; page styles start from that
+ * page's set, recoloured to the Tasks lavender, with Tasks-only additions last).
+ * Told as a PM story: finding a partner team, defining quality, and
+ * raising model accuracy. The project was an exploration and never
+ * shipped — figures are rounded offline evaluation results.
+ *
+ * The earlier slide-style version is kept at lark-tasks-ai-v1.astro.
+ * Assets live in /public/tasks-case/img/.
+ */
+import '../../styles/case-study.css';
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lark Tasks · AI Task Extraction — Haoyu Wang</title>
+<meta name="description" content="Case study: an exploration I led as PM and designer, turning chats and meetings into tasks with AI inside Lark Tasks.">
+
+<style is:global>
+/* hero: same layout as the Lark People case — copy on the left, the product emblem as a quiet key visual on the right */
+.hero{justify-content:center;padding-top:120px;padding-bottom:clamp(64px,8vw,120px);min-height:92svh}
+.hero .wrap{position:static;width:100%}
+.hero .eyebrow,.hero .title,.hero .hero-sub{position:relative;z-index:1}
+.hero-wing{position:absolute;right:4%;top:54%;translate:0 -50%;width:min(36vw,500px);margin:0;pointer-events:none;z-index:0}
+.hero .eyebrow,.hero .title,.hero .hero-sub p{max-width:min(60%,720px)}
+.hero .hero-sub{max-width:none}
+.hero .meta{max-width:min(60%,720px);grid-template-columns:repeat(3,1fr);gap:24px 20px}
+.hero-wing img{position:relative;z-index:1;width:100%;height:auto;display:block;opacity:.75;animation:wing-float 7s ease-in-out infinite}
+@keyframes wing-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+/* soft colour wash: teal behind the emblem, a hint of the logo's blue-violet low on the right, fading to white before the marquee */
+.hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(58% 68% at 80% 54%,rgba(150,140,255,.2),transparent 70%),radial-gradient(42% 52% at 100% 96%,rgba(122,132,255,.12),transparent 70%),radial-gradient(46% 50% at 0% 100%,rgba(123,108,240,.09),transparent 70%);-webkit-mask-image:linear-gradient(transparent 6%,#000 26%,#000 72%,transparent);mask-image:linear-gradient(transparent 6%,#000 26%,#000 72%,transparent)}
+.hero-wing::before{content:"";position:absolute;inset:6% 14%;border-radius:50%;background:radial-gradient(circle,rgba(150,140,255,.3),rgba(122,132,255,.12) 55%,transparent 72%);filter:blur(44px);z-index:0}
+@media (max-width:900px){
+  .hero .eyebrow,.hero .title,.hero .hero-sub p,.hero .meta{max-width:none}
+  .hero{justify-content:flex-start;min-height:100svh;padding-top:104px;padding-bottom:28px}
+  .hero .wrap{display:flex;flex-direction:column;min-height:calc(100svh - 132px)}
+  .hero .hero-sub{display:contents}
+  .hero .hero-sub p{display:none}
+  .hero .meta{order:1;margin-top:32px}
+  .hero-wing{order:2;position:relative;left:auto;right:auto;top:auto;bottom:auto;translate:none;align-self:center;width:min(78vw,340px);margin:auto 0;flex:none}
+  .hero::before{background:radial-gradient(90% 46% at 50% 70%,rgba(150,140,255,.2),transparent 70%),radial-gradient(70% 36% at 100% 100%,rgba(122,132,255,.1),transparent 70%)}
+}
+/* section headings: 30px semibold, and the key word gets a marker-pen highlight in place of the underline */
+.sec-head h2,.sec-head.centered h2{font-size:clamp(24px,2.1vw,30px);font-weight:600;line-height:1.25}
+.sec-head .hl,.sec-head .statement .hl{color:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .06' numOctaves='2' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='3.2'/%3E%3C/filter%3E%3Cg filter='url(%23r)' fill='rgb(123,108,240)'%3E%3Cpath fill-opacity='0.5' d='M4 17.5C30 14 70 13.2 110 13.6 140 13.9 172 14.6 196 16.2 198.5 20 197.8 27 195 33.6 160 35.4 120 35.8 80 35.2 50 34.8 24 34.4 3 33.2 1.2 28 1.6 22 4 17.5Z'/%3E%3Cpath fill-opacity='0.28' d='M9 19.8C60 17.6 130 17.4 192 19.4L190.5 22.3C130 20.8 62 21 8 22.6Z'/%3E%3Cpath fill-opacity='0.20' d='M6 31C60 32.8 140 33 193 31L194 34.3C140 36.6 60 36.2 5 34Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat 0 100%/0 88%;padding:0 .16em .15em;margin:0 -.16em;transition:background-size .9s cubic-bezier(.6,.05,.25,1) .3s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.dark-sec .sec-head .hl,.dark-sec .sec-head .statement .hl{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .06' numOctaves='2' seed='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='3.2'/%3E%3C/filter%3E%3Cg filter='url(%23r)' fill='rgb(123,108,240)'%3E%3Cpath fill-opacity='0.62' d='M4 17.5C30 14 70 13.2 110 13.6 140 13.9 172 14.6 196 16.2 198.5 20 197.8 27 195 33.6 160 35.4 120 35.8 80 35.2 50 34.8 24 34.4 3 33.2 1.2 28 1.6 22 4 17.5Z'/%3E%3Cpath fill-opacity='0.34' d='M9 19.8C60 17.6 130 17.4 192 19.4L190.5 22.3C130 20.8 62 21 8 22.6Z'/%3E%3Cpath fill-opacity='0.25' d='M6 31C60 32.8 140 33 193 31L194 34.3C140 36.6 60 36.2 5 34Z'/%3E%3C/g%3E%3C/svg%3E")}
+.in .sec-head .hl,.sec-head.in .hl{background-size:100% 88%}
+/* LTC intro: title and one line of copy, then the product collage with no frame (same structure as the project openers in the Lark People case) */
+.ltc-intro{padding-top:0}
+#brief .sec-head{margin-bottom:clamp(8px,1.5vw,20px)}
+#brief .brief-lead{margin-top:0;font-size:16px;line-height:1.65;color:var(--ink-2);max-width:52ch}
+#brief .brief-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center}
+#brief .map-fig{max-width:560px;width:100%;justify-self:center}
+@media (max-width:900px){#brief .sec-head{margin-bottom:20px}#brief .brief-grid{grid-template-columns:1fr}#brief .map-fig{max-width:min(360px,80vw)}}
+.slide-sub{font-size:15px;line-height:1.6;color:var(--ink-2);max-width:60ch}
+.project-head{max-width:720px}
+.project-head h2{font-size:clamp(24px,2.1vw,30px);letter-spacing:-.02em;line-height:1.25;font-weight:600}
+.project-head p{margin-top:12px;font-size:clamp(16px,1.25vw,18px);line-height:1.6;color:var(--ink-2);max-width:60ch}
+.product-shot{margin:clamp(36px,4.5vw,60px) 0 0}
+.product-shot img{display:block;width:100%;height:auto;filter:drop-shadow(0 30px 50px rgba(90,80,200,.16));-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
+
+/* ============ Lark Tasks theme: the lavender of the Tasks mark ============ */
+:root{--teal:#7b6cf0;--teal-ink:#4f41c4;--accent-rgb:123,108,240;--purple:#a58cf5}
+.hero-wing{width:min(26vw,340px);right:9%}
+.hero-wing img{opacity:.95}
+.flag{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:8px 14px;border-radius:999px;background:rgba(var(--accent-rgb),.1);color:var(--teal-ink);font-size:13px;font-weight:500;position:relative;z-index:1}
+.flag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+/* accuracy headline */
+.jump{display:flex;flex-wrap:wrap;align-items:baseline;gap:clamp(14px,2vw,28px);margin-top:clamp(28px,3.5vw,44px)}
+.jump .n{font-family:var(--display);font-size:clamp(56px,8vw,112px);font-weight:500;letter-spacing:-.04em;line-height:1}
+.jump .n.a{color:var(--ink-3)}.jump .n.b{color:var(--teal-ink)}
+.jump .ar{font-size:clamp(28px,3vw,44px);color:var(--ink-3)}
+.jump small{flex-basis:100%;font-size:14px;color:var(--ink-3);max-width:60ch}
+/* four checks */
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.chk{border:1px solid var(--line);border-radius:var(--r);padding:28px;background:#fff;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:start;transition:transform .5s var(--ease),border-color .3s}
+.chk:hover{transform:translateY(-4px);border-color:var(--ink)}
+.chk .p{grid-row:span 2;font-family:var(--display);font-size:clamp(30px,2.8vw,40px);font-weight:500;letter-spacing:-.03em;line-height:1;color:var(--teal-ink);min-width:3.2em}
+.chk h3{font-size:18px;letter-spacing:-.01em;line-height:1.3}
+.chk p{font-size:15px;line-height:1.6;color:var(--ink-2)}
+/* optimisation rounds */
+.rounds{display:grid;gap:0;border-top:1px solid var(--line)}
+.rd{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:clamp(20px,4vw,56px);padding:clamp(22px,2.6vw,32px) 0;border-bottom:1px solid var(--line);align-items:start}
+.rd .tag{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-3);text-transform:uppercase}
+.rd .big{font-family:var(--display);font-size:clamp(26px,2.4vw,34px);font-weight:500;letter-spacing:-.02em;line-height:1.1;margin-top:6px}
+.rd h3{font-size:clamp(18px,1.5vw,21px);letter-spacing:-.01em;line-height:1.3}
+.rd p{margin-top:8px;font-size:15.5px;line-height:1.65;color:var(--ink-2);max-width:62ch}
+.rd.key{background:linear-gradient(90deg,rgba(var(--accent-rgb),.09),rgba(var(--accent-rgb),0) 85%);margin:0 calc(-1*clamp(16px,2vw,28px));padding-left:clamp(16px,2vw,28px);padding-right:clamp(16px,2vw,28px);border-radius:var(--r)}
+.rd.key .big{color:var(--teal-ink)}
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:10px 8px;margin-top:clamp(28px,3vw,40px);font-size:14px}
+.pipe i{font-style:normal;padding:11px 16px;border:1px solid var(--line-2);border-radius:999px;background:#fff;color:var(--ink-2)}
+.pipe i.add{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:500}
+.pipe em{font-style:normal;color:var(--ink-3)}
+.pipe small{flex-basis:100%;font-size:13px;color:var(--ink-3)}
+/* design figures */
+.shot{margin:0}
+.shot+.shot{margin-top:clamp(48px,6vw,88px)}
+.shot .frame{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#f4f3fb}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{display:grid;grid-template-columns:minmax(0,200px) 1fr;gap:clamp(20px,4vw,56px);margin-top:20px}
+.shot figcaption b{font-size:17px;letter-spacing:-.01em}
+.shot figcaption span{font-size:15.5px;line-height:1.65;color:var(--ink-2);max-width:62ch}
+.refl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
+.refl h3{font-size:19px;letter-spacing:-.01em;margin-bottom:10px}
+.refl p{font-size:16px;line-height:1.7;color:var(--ink-2);max-width:48ch}
+.refl p+p{margin-top:12px}
+@media (max-width:900px){.checks,.refl{grid-template-columns:1fr}.rd,.shot figcaption{grid-template-columns:1fr;gap:8px}.hero-wing{width:min(56vw,240px)}}
+</style>
+</head>
+
+<body>
+<div id="progress"></div>
+<div id="cursor"></div>
+
+<!-- ================= NAV ================= -->
+<header class="nav" id="nav">
+  <a class="brand" href="/"><span class="arrow" aria-hidden="true">←</span>Home</a>
+  <nav class="nav-links" id="navlinks">
+    <a href="#why">Why</a>
+    <a href="#partner">Partner</a>
+    <a href="#quality">Quality</a>
+    <a href="#accuracy">Accuracy</a>
+    <a href="#design">Design</a>
+    <a href="#reflection">Reflection</a>
+  </nav>
+  <a class="cta" href="#contact">Get in touch</a>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <svg class="rings" viewBox="0 0 1000 1000" aria-hidden="true">
+    <circle cx="500" cy="500" r="220"/>
+    <circle cx="500" cy="500" r="320"/>
+    <circle cx="500" cy="500" r="420"/>
+    <circle cx="500" cy="500" r="498"/>
+  </svg>
+  <div class="wrap">
+    <div class="eyebrow fade" style="transition-delay:.1s"><span class="dot"></span><span class="mono">Case study · Lark Tasks · AI exploration · PM + Design</span></div>
+    <h1 class="title">
+      <span class="line"><span>Lark Tasks</span></span>
+      <span class="line"><span class="thin">AI Task Extraction</span></span>
+    </h1>
+    <div class="hero-sub">
+      <p class="fade">Finding the to-dos buried in chats and meetings and turning them into real tasks. I led it as both <strong>PM and designer</strong>, and with no model of our own, most of the work was getting another team's model to be right.</p>
+      <div class="meta fade" style="transition-delay:.65s">
+        <div><span class="k">Role</span><span class="v">Product Manager · Product Designer</span></div>
+        <div><span class="k">Worked with</span><span class="v">Partner team's PM · algorithm engineers</span></div>
+        <div><span class="k">Product</span><span class="v">Lark Tasks · ByteDance</span></div>
+      </div>
+      <span class="flag fade" style="transition-delay:.8s">Exploration, not shipped · figures are rounded offline evaluation results</span>
+    </div>
+    <div class="hero-wing fade" aria-hidden="true" style="transition-delay:.4s"><img src="/tasks-case/img/hero-mark.webp" alt=""></div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>Task Extraction</span><span>Chats</span><span>Meetings</span><span>Cross-team Partnership</span><span>Task Definition</span><span>Deduplication</span><span>Completion Sync</span><span>Model Accuracy</span><span>Context &amp; Traceback</span>
+    <span>Task Extraction</span><span>Chats</span><span>Meetings</span><span>Cross-team Partnership</span><span>Task Definition</span><span>Deduplication</span><span>Completion Sync</span><span>Model Accuracy</span><span>Context &amp; Traceback</span>
+  </div>
+</div>
+
+<!-- ================= INTRO ================= -->
+<section class="block" id="intro">
+  <div class="wrap">
+    <header class="project-head reveal">
+      <h2>To-dos, pulled from where they are said</h2>
+      <p>A message or a meeting ends, and the tasks inside it are offered back to you: owner, due date and context already filled in.</p>
+    </header>
+    <figure class="product-shot reveal"><img src="/tasks-case/img/overview.webp" alt="Lark chat with an AI card listing three extracted tasks, next to a mobile task detail showing AI-generated context" loading="lazy"></figure>
+  </div>
+</section>
+
+<!-- ================= WHY ================= -->
+<section class="block" id="why">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">01 — Why</div>
+      <div>
+        <h2 style="max-width:44ch">Tasks are born in conversations, and most of them <span class="hl">die there</span>.</h2>
+        <p class="lead">The product goal came from above: grow DAU and task creation. I started from where tasks actually come from. They rarely begin in the Tasks app. They begin as a line in a chat or a sentence in a meeting, and turning that into a task takes enough effort that people don't.</p>
+      </div>
+    </div>
+    <div class="cols3 stagger">
+      <div class="col">
+        <span class="idx">A</span>
+        <h3>The timing was right</h3>
+        <div class="pill">“During meetings I don't have time to create tasks”</div>
+        <div class="pill">Models had become reliable at reading text</div>
+        <span class="down" aria-hidden="true"><svg viewBox="0 0 16 28"><path d="M8 1v24"/><path d="M2 19l6 6 6-6"/></svg></span>
+        <div class="pill res">Extract tasks where they are said</div>
+      </div>
+      <div class="col">
+        <span class="idx">B</span>
+        <h3>Nobody else had the context</h3>
+        <div class="pill">Other office suites in China had no such feature</div>
+        <div class="pill">Standalone task apps can't read your work</div>
+        <span class="down" aria-hidden="true"><svg viewBox="0 0 16 28"><path d="M8 1v24"/><path d="M2 19l6 6 6-6"/></svg></span>
+        <div class="pill res">Use Lark's own chats and meetings</div>
+      </div>
+      <div class="col">
+        <span class="idx">C</span>
+        <h3>A path into Lark Project</h3>
+        <div class="pill">Everyday to-dos stay personal</div>
+        <div class="pill">Projects need real, live tasks</div>
+        <span class="down" aria-hidden="true"><svg viewBox="0 0 16 28"><path d="M8 1v24"/><path d="M2 19l6 6 6-6"/></svg></span>
+        <div class="pill res">Route real work from Tasks to Project</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PARTNER (dark) ================= -->
+<section class="block dark-sec" id="partner">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">02 — No model, no team</div>
+      <div>
+        <p class="statement">We had no resources for this, so I went looking for a team that <span class="hl">did</span>.</p>
+      </div>
+    </div>
+    <div class="pillars stagger">
+      <div class="pillar">
+        <span class="n">01</span>
+        <h3>Find them</h3>
+        <p>My department had no large model to call on. Reading internal docs, I found a team in another department exploring the same idea, and reached out to their PM.</p>
+      </div>
+      <div class="pillar">
+        <span class="n">02</span>
+        <h3>Agree on what a task is</h3>
+        <p>Before any integration, we aligned on the definition of a task, then checked whether their underlying capability could serve our scenario directly. It could.</p>
+      </div>
+      <div class="pillar">
+        <span class="n">03</span>
+        <h3>Keep it moving</h3>
+        <p>This wasn't their priority. I kept the loop going by testing, reporting problems and pushing on accuracy, until the interface between the two products was connected.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= QUALITY ================= -->
+<section class="block" id="quality">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">03 — Defining “good”</div>
+      <div>
+        <h2>Four checks, each one a situation a <span class="hl">real user</span> would hit.</h2>
+        <p class="lead">Evaluation was run by the partner algorithm team. My part was defining what counts as a task, and what doesn't, from real scenarios.</p>
+      </div>
+    </div>
+    <div class="checks stagger">
+      <div class="chk"><div class="p">~100%</div><h3>Duplicate task filtering</h3><p>The same to-do should never appear twice.</p></div>
+      <div class="chk"><div class="p">90%+</div><h3>Multi-source deduplication</h3><p>We read from several channels. Something raised in a meeting and repeated in chat is still one task.</p></div>
+      <div class="chk"><div class="p">90%+</div><h3>Completed task filtering</h3><p>I raise an issue in a meeting, then say in chat that it's done. The task should reflect what actually happened.</p></div>
+      <div class="chk"><div class="p">90%+</div><h3>Detail extraction accuracy</h3><p>A title isn't enough. People want the context: what was said, and why this is a task.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACCURACY ================= -->
+<section class="block tint-sec" id="accuracy">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">04 — Making the model right</div>
+      <div>
+        <h2>From about two-thirds right to over 90%, and the cause <span class="hl">nobody could find</span>.</h2>
+        <div class="jump"><span class="n a">~65%</span><span class="ar">→</span><span class="n b">90%+</span><small>Overall extraction accuracy of the first version, against the final results across the four checks.</small></div>
+      </div>
+    </div>
+    <div class="rounds reveal">
+      <div class="rd"><div><div class="tag">First version</div><div class="big">~65%</div></div><div><h3>Small talk became tasks. Finished work stayed open.</h3><p>The first results weren't usable, and the partner team couldn't tell why.</p></div></div>
+      <div class="rd key"><div><div class="tag">Diagnosis</div><div class="big">My own data</div></div><div><h3>I tested it on my own conversations and meetings</h3><p>Going through the output with the engineers, we found the cause: results from different channels were merged with no deduplication after aggregation. That was the main reason accuracy was low.</p></div></div>
+      <div class="rd"><div><div class="tag">Round 1</div><div class="big">Dedupe</div></div><div><h3>Deduplicate after combining sources</h3><p>One task per piece of work, however many places it was mentioned.</p></div></div>
+      <div class="rd"><div><div class="tag">Round 2</div><div class="big">Complete</div></div><div><h3>Close the loop across channels</h3><p>Remaining duplicates were cleaned up, and when something was marked done in a second channel, its task was completed too.</p></div></div>
+    </div>
+    <div class="pipe reveal">
+      <i>Chat</i><em>+</em><i>Meeting minutes</i><em>→</em><i>Extract, filter non-tasks</i><em>→</em><i class="add">Dedupe across sources</i><em>→</em><i class="add">Sync completion across channels</i><em>→</em><i>Final task + context</i>
+      <small>Dark: the two steps added during optimisation.</small>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DESIGN ================= -->
+<section class="block" id="design">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">05 — Design</div>
+      <div><h2>Suggest where the work happens, <span class="hl">confirm</span> before creating.</h2></div>
+    </div>
+    <figure class="shot reveal">
+      <div class="frame"><img src="/tasks-case/img/chat.webp" alt="Chat with an extract-to-do chip under a message and a review card listing three suggested tasks; a second window shows the manual entry in the message menu" loading="lazy"></div>
+      <figcaption><b>In chat</b><span>A quiet chip under a message offers the to-dos it found. The user checks owners and dates before anything is created, and a menu entry covers what the model didn't catch.</span></figcaption>
+    </figure>
+    <figure class="shot reveal">
+      <div class="frame"><img src="/tasks-case/img/inbox.webp" alt="Tasks app with an AI panel listing possibly missed tasks grouped by day, and a task detail with AI context" loading="lazy"></div>
+      <figcaption><b>In Tasks</b><span>Things you may have missed arrive the next day instead of in real time, so the feature informs without interrupting. Every task keeps a link back to where it came from.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= REFLECTION ================= -->
+<section class="block" id="reflection">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="num">06 — Where it ended</div>
+      <div><h2>Paused, and what I would do <span class="hl">differently</span>.</h2></div>
+    </div>
+    <div class="refl reveal">
+      <div>
+        <h3>Why it didn't launch</h3>
+        <p>The project was paused when I left and, as far as I know, never shipped. Org changes between Lark and Doubao, and a shift in how AI was meant to show up across Lark, changed the ground under it.</p>
+      </div>
+      <div>
+        <h3>What I took from it</h3>
+        <p>We improved the numbers without ever agreeing how good was good enough. Next time I would set a launch bar with the partner team before the first evaluation.</p>
+        <p>A bigger question stayed with me. When every Lark product can create tasks inside its own workflow, a central personal task list may not be something you can fix by improving the list.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer" id="contact">
+  <div class="wrap">
+    <p class="mono" style="color:rgba(255,255,255,.5);margin-bottom:14px">Let's talk</p>
+    <p class="big">Contact me</p>
+    <ul class="contacts reveal">
+      <li><span class="k">Email</span><a class="v" href="mailto:whystephanie0712@163.com">whystephanie0712@163.com</a></li>
+      <li><span class="k">LinkedIn</span><a class="v" href="https://www.linkedin.com/in/stephanie-why/" target="_blank" rel="noopener">stephanie-why</a></li>
+      <li><span class="k">WeChat</span><button class="v copy" type="button" data-copy="Lingdang_ste"><span>Lingdang_ste</span><i>Copy</i></button></li>
+    </ul>
+    <div class="row">
+      <span>© 2026 Haoyu Wang · Product Designer</span>
+      <span><a href="#top">Back to top ↑</a></span>
+    </div>
+  </div>
+</footer>
+<button class="back" id="back" aria-label="Back to top">↑</button>
+
+<script is:inline>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // load
+  // always open at the top (the host or the browser may carry over the previous scroll position), unless a section anchor was asked for
+  if('scrollRestoration' in history) history.scrollRestoration='manual';
+  const toTop=()=>{ const t=location.hash&&document.getElementById(decodeURIComponent(location.hash.slice(1))); window.scrollTo({top:t?t.getBoundingClientRect().top+scrollY:0,behavior:'instant'}); };
+  toTop(); addEventListener('pageshow',toTop); addEventListener('load',toTop);
+  const setLoaded=()=>document.body.classList.add('loaded');
+  requestAnimationFrame(()=>requestAnimationFrame(setLoaded));
+  addEventListener('load',setLoaded);setTimeout(setLoaded,800); // rAF can stall in background tabs
+
+  // progress + nav state + back
+  const prog=document.getElementById('progress'), nav=document.getElementById('nav'), back=document.getElementById('back');
+  const figs=[...document.querySelectorAll('.fig[data-speed]')];
+  function onScroll(){
+    const h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+    prog.style.transform='scaleX('+(max?h.scrollTop/max:0)+')';
+    nav.classList.toggle('scrolled',h.scrollTop>10);
+    back.classList.toggle('show',h.scrollTop>800);
+    if(!reduce){ // parallax
+      const vh=innerHeight;
+      figs.forEach(f=>{
+        const r=f.getBoundingClientRect(); if(r.bottom<0||r.top>vh) return;
+        const c=(r.top+r.height/2-vh/2)/vh; // -0.5..0.5
+        f.querySelector('img').style.setProperty('--py',(-c*100*parseFloat(f.dataset.speed)).toFixed(2)+'px');
+      });
+    }
+  }
+  addEventListener('scroll',onScroll,{passive:true}); onScroll();
+  back.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+  // reveal
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.15,rootMargin:'0px 0px -6% 0px'});
+  document.querySelectorAll('.reveal,.stagger').forEach(el=>io.observe(el));
+
+  // active nav
+  const links=[...document.querySelectorAll('#navlinks a')], subs=[...document.querySelectorAll('#subnav a')];
+  const secIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const id='#'+e.target.id; links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===id)); } }),{rootMargin:'-40% 0px -55% 0px'});
+  links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean).forEach(el=>secIO.observe(el));
+  const subIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ const id='#'+e.target.id; subs.forEach(a=>a.classList.toggle('active',a.getAttribute('href')===id)); } }),{rootMargin:'-35% 0px -55% 0px'});
+  document.querySelectorAll('.study').forEach(s=>subIO.observe(s));
+
+  // cursor
+  const cur=document.getElementById('cursor');
+  if(matchMedia('(hover:hover)').matches && !reduce){
+    let x=0,y=0,cx=0,cy=0;
+    addEventListener('mousemove',e=>{x=e.clientX;y=e.clientY;cur.classList.add('on')});
+    document.addEventListener('mouseleave',()=>cur.classList.remove('on'));
+    (function loop(){cx+=(x-cx)*.22;cy+=(y-cy)*.22;cur.style.transform=`translate(${cx}px,${cy}px) translate(-50%,-50%)`;requestAnimationFrame(loop)})();
+    document.querySelectorAll('a,button,.fig-frame,.tier,.col,.persona').forEach(el=>{el.addEventListener('mouseenter',()=>cur.classList.add('grow'));el.addEventListener('mouseleave',()=>cur.classList.remove('grow'))});
+  }
+  {
+    // Pinned deck: scroll progress -> active slide
+    document.querySelectorAll('.deck').forEach(deck=>{
+      const slides=[...deck.querySelectorAll('.slide')],n=slides.length,cur=deck.querySelector('.deck-nav .cur'),bar=deck.querySelector('.deck-nav i');
+      let last=-1;
+      const upd=()=>{
+        if(matchMedia('(max-width:900px)').matches){slides.forEach(s=>{s.classList.add('active');s.querySelectorAll('.hier,.stagger').forEach(e=>e.classList.add('in'))});return;}
+        const r=deck.getBoundingClientRect(),vh=innerHeight,total=r.height-vh;
+        const p=Math.min(1,Math.max(0,-r.top/total));
+        const i=Math.min(n-1,Math.floor(p*n+1e-6));
+        if(bar)bar.style.setProperty('--p',((p*100)).toFixed(1)+'%');
+        if(i===last)return;last=i;
+        slides.forEach((s,k)=>{s.classList.toggle('active',k===i);s.classList.toggle('past',k<i);
+          s.querySelectorAll('.hier,.stagger').forEach(e=>e.classList.toggle('in',k===i));});
+        if(cur)cur.textContent=String(i+1).padStart(2,'0');
+      };
+      addEventListener('scroll',upd,{passive:true});addEventListener('resize',()=>{last=-1;upd()});upd();
+    });
+    // Design 04: legend <-> zone focus
+    document.querySelectorAll('.hier').forEach(h=>{
+      const set=z=>{if(z)h.dataset.focus=z;else delete h.dataset.focus;};
+      h.querySelectorAll('[data-z]').forEach(el=>{el.addEventListener('mouseenter',()=>set(el.dataset.z));el.addEventListener('mouseleave',()=>set(null));});
+    });
+    // Footer: copy WeChat ID
+    document.querySelectorAll('.contacts .copy').forEach(b=>{
+      b.addEventListener('click',async()=>{const t=b.dataset.copy,tag=b.querySelector('i');
+        try{await navigator.clipboard.writeText(t)}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+        b.classList.add('done');tag.textContent='Copied';setTimeout(()=>{b.classList.remove('done');tag.textContent='Copy'},1600);});
+    });
+    // Design 02 carousel: run only while in view
+    const carIO=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('paused',!e.isIntersecting)),{rootMargin:'10% 0px 10% 0px'});
+    document.querySelectorAll('.ecarousel').forEach(el=>{el.classList.add('paused');carIO.observe(el)});
+    // Design 01 gallery: hovered card swaps into the center slot, leaves back to its home slot
+    document.querySelectorAll('.gallery').forEach(g=>{
+      const cards=[...g.querySelectorAll('.gcard')];cards.forEach(c=>c.dataset.home=c.dataset.slot);
+      let timer,scrollTimer;
+      addEventListener('scroll',()=>{g.classList.add('no-hover');clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>g.classList.remove('no-hover'),220);},{passive:true});
+      const reset=()=>cards.forEach(c=>{c.dataset.slot=c.dataset.home;c.classList.remove('hot')});
+      cards.forEach(c=>{
+        c.addEventListener('mouseenter',()=>{clearTimeout(timer);if(matchMedia('(max-width:900px)').matches)return;
+          if(c.dataset.slot!==c.dataset.home)return;const center=cards.find(k=>k.dataset.slot==='c');if(center===c)return;
+          const from=c.dataset.slot;cards.forEach(k=>k.classList.remove('hot'));c.classList.add('hot');c.dataset.slot='c';center.dataset.slot=from;});
+      });
+      g.addEventListener('mouseleave',()=>{timer=setTimeout(reset,120)});
+    });
+    // Strategy funnel: glow above trapezoid (below text), anchored connectors, tier→tag link
+    document.querySelectorAll('.funnel').forEach(fn=>{
+      const glow=fn.querySelector('.glow'),svg=fn.querySelector('.links'),sec=fn.closest('.tint-sec');
+      sec.addEventListener('mousemove',e=>{const r=glow.getBoundingClientRect();glow.style.setProperty('--gx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');glow.style.setProperty('--gy',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');glow.style.setProperty('--ga','.24');});
+      sec.addEventListener('mouseleave',()=>{glow.style.setProperty('--gx','50%');glow.style.setProperty('--gy','45%');glow.style.setProperty('--ga','.10');});
+      function draw(){
+        const fr=fn.getBoundingClientRect();svg.innerHTML='';
+        fn.querySelectorAll('.tier-row').forEach(row=>{const tag=fn.querySelector('#'+row.dataset.tag);if(!tag||getComputedStyle(svg).display==='none')return;
+          const h=row.querySelector('h3').getBoundingClientRect(),t=tag.getBoundingClientRect();
+          const right=t.left>h.right; // tag on the right side of text
+          const x1=(right?t.left:t.right)-fr.left, y1=t.top+t.height/2-fr.top;
+          const x2=(right?h.right+12:h.left-12)-fr.left, y2=h.top+h.height/2-fr.top;
+          const cx=(x1+x2)/2;
+          const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+          path.setAttribute('d',`M${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`);svg.appendChild(path);
+          const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');dot.setAttribute('cx',x2);dot.setAttribute('cy',y2);dot.setAttribute('r',2.2);svg.appendChild(dot);});
+      }
+      draw();addEventListener('resize',draw);if(document.fonts)document.fonts.ready.then(draw);
+      fn.querySelectorAll('.tier-row').forEach(row=>{const tag=fn.querySelector('#'+row.dataset.tag);if(!tag)return;
+        row.addEventListener('mouseenter',()=>tag.classList.add('on'));row.addEventListener('mouseleave',()=>tag.classList.remove('on'));});
+    });
+  }
+  if(matchMedia('(hover:hover)').matches && !reduce){
+    // tilt on figures
+    document.querySelectorAll('.fig:not(.no-tilt) .fig-frame').forEach(fr=>{
+      fr.addEventListener('mousemove',e=>{const r=fr.getBoundingClientRect();const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;fr.style.transform=`perspective(1200px) rotateY(${px*4}deg) rotateX(${-py*4}deg)`;fr.style.transition='transform .1s'});
+      fr.addEventListener('mouseleave',()=>{fr.style.transition='transform .8s cubic-bezier(.22,1,.36,1)';fr.style.transform=''});
+    });
+  }
+})();
+</script>
+</body>
+</html>

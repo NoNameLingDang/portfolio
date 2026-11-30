@@ -1,0 +1,40 @@
+---
+/*
+ * about.astro — the standalone ABOUT ME page.
+ * Content lives in the reusable <About /> component (also embedded on
+ * the home page so it's reachable by scrolling down).
+ */
+import '../styles/global.css';
+import FlowerBackground from '../components/FlowerBackground.astro';
+import FlowerCursor from '../components/FlowerCursor.astro';
+import SideNav from '../components/SideNav.astro';
+import About from '../components/About.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="About Haoyu Wang — UX Designer at ByteDance Lark, formerly Alibaba DingTalk." />
+    <title>About — Haoyu Wang</title>
+  </head>
+  <body>
+    <FlowerBackground />
+    <div class="grain"></div>
+    <FlowerCursor />
+    <SideNav />
+
+    <main class="about-page">
+      <About />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  /* no bottom padding: it sat outside the cream wash and exposed a strip of
+     the raw FlowerBackground between About and the footer */
+  .about-page { padding: 56px 0 0; }
+</style>

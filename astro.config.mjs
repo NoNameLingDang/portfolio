@@ -3,6 +3,8 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  // Update this once you have a real domain — it's used for sitemap / SEO.
-  site: 'https://haoyu.example.com',
+  // Published on GitHub Pages: https://whylingdang.github.io/portfolio/
+  // The GitHub workflow sets BASE_PATH=/portfolio; locally it stays at the root.
+  site: 'https://whylingdang.github.io',
+  base: process.env.BASE_PATH || '/',
 });

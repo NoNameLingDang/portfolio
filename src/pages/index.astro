@@ -7,8 +7,12 @@
  */
 import '../styles/global.css';
 import FlowerBackground from '../components/FlowerBackground.astro';
+import FlowerCursor from '../components/FlowerCursor.astro';
+import SideNav from '../components/SideNav.astro';
 import Hero from '../components/Hero.astro';
 import Works from '../components/Works.astro';
+import About from '../components/About.astro';
+import Footer from '../components/Footer.astro';
 ---
 
 <!doctype html>
@@ -24,13 +28,18 @@ import Works from '../components/Works.astro';
     <FlowerBackground />
     <div class="grain"></div>
 
+    <!-- Flower-shaped custom cursor -->
+    <FlowerCursor />
+
+    <!-- Left floating tab rail -->
+    <SideNav />
+
     <!-- Content: scrolls on top of the background -->
     <main>
       <Hero />
       <Works />
-      <!-- Add more sections here, e.g.:
-           <About />
-           <Contact />  -->
+      <About />
     </main>
+    <Footer />
   </body>
 </html>

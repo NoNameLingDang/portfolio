@@ -10,22 +10,31 @@
 
 const works = [
   {
-    tag: 'Lark Project',
+    tag: 'Lark Project | ByteDance',
     title: 'LTC Scenario',
     cover: '/cover-1.png',
-    href: '/works/lark-project-ltc',
+    href: '/works/lark-project',
   },
   {
-    tag: 'Lark Tasks',
+    tag: 'Lark People | ByteDance',
+    title: 'Human Resource Management System',
+    cover: '/cover-3.png',
+    href: '/works/lark-people',
+  },
+  {
+    tag: 'DingTalk Yida | Alibaba',
+    title: 'Dashboard & Data Preparation',
+    cover: '/cover-4.png?v=5',
+    href: '/works/yida-data',
+  },
+  {
+    // Not ready yet: shown last as "Coming soon", not clickable.
+    // To publish it again, delete `comingSoon: true` and move it back up.
+    tag: 'Lark Tasks | ByteDance',
     title: 'AI Intelligent Summary',
     cover: '/cover-2.png',
     href: '/works/lark-tasks-ai',
-  },
-  {
-    tag: 'Lark People',
-    title: 'Human Resource Management System',
-    cover: '/cover-3.png',
-    href: '/works/lark-people-hrms',
+    comingSoon: true,
   },
 ];
 ---
@@ -42,7 +51,18 @@ const works = [
     </p>
 
     <div class="works-grid">
-      {works.map((w) => (
+      {works.map((w) => w.comingSoon ? (
+        <div class="work-card is-soon" aria-disabled="true">
+          <div class="work-cover">
+            <img src={w.cover} alt={w.title} loading="lazy" />
+            <span class="soon-badge">Coming soon</span>
+          </div>
+          <div class="work-info">
+            <div class="work-tag">{w.tag}</div>
+            <h3>{w.title}</h3>
+          </div>
+        </div>
+      ) : (
         <a href={w.href} class="work-card">
           <div class="work-cover">
             <img src={w.cover} alt={w.title} loading="lazy" />
@@ -54,13 +74,60 @@ const works = [
         </a>
       ))}
     </div>
-
-    <div class="footer-note">
-      <span>© 2026 Haoyu Wang · Crafted with care.</span>
-      <span>Let's talk — <a href="mailto:hi@example.com">hi@example.com</a></span>
-    </div>
   </div>
 </section>
+
+<script is:inline>
+/* Cover → case page: the clicked cover grows to fill the screen, then the case page opens.
+   Plain JS so it also works when the exported site is opened from disk. */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var busy = false;
+  function clear() { busy = false; var o = document.querySelector('.cover-zoom'); if (o) o.remove(); }
+  window.addEventListener('pageshow', clear);
+  /* Coming soon card: click shakes the badge, never opens a page */
+  document.addEventListener('click', function (e) {
+    var soon = e.target.closest && e.target.closest('.work-card.is-soon');
+    if (!soon) return;
+    e.preventDefault();
+    var badge = soon.querySelector('.soon-badge');
+    if (!badge) return;
+    badge.classList.remove('shake');
+    void badge.offsetWidth; /* restart the animation on every click */
+    badge.classList.add('shake');
+  });
+  document.addEventListener('animationend', function (e) {
+    if (e.target.classList && e.target.classList.contains('soon-badge')) e.target.classList.remove('shake');
+  });
+  document.addEventListener('click', function (e) {
+    var card = e.target.closest && e.target.closest('a.work-card');
+    if (!card || reduce || busy) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    var img = card.querySelector('.work-cover img');
+    if (!img || !img.animate) return;
+    e.preventDefault();
+    busy = true;
+    var r = card.querySelector('.work-cover').getBoundingClientRect();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var z = document.createElement('div');
+    z.className = 'cover-zoom';
+    z.style.cssText = 'position:fixed;z-index:9999;overflow:hidden;background:#fff;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;border-radius:18px 18px 0 0;will-change:left,top,width,height';
+    var c = img.cloneNode();
+    c.removeAttribute('loading');
+    c.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
+    z.appendChild(c);
+    document.body.appendChild(z);
+    var go = function () { window.location.href = card.href; };
+    var a = z.animate(
+      [{ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '18px 18px 0 0' },
+       { left: '0px', top: '0px', width: vw + 'px', height: vh + 'px', borderRadius: '0px' }],
+      { duration: 620, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' });
+    c.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }], { duration: 620, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' });
+    a.onfinish = go;
+    setTimeout(go, 900);
+  });
+})();
+</script>
 
 <style>
   .section-works {
@@ -149,46 +216,71 @@ const works = [
 
   .work-info {
     padding: 22px 24px 26px;
+    container-type: inline-size;
   }
 
   .work-tag {
-    font-size: 0.72rem;
-    letter-spacing: 0.2em;
+    font-size: 0.66rem;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: #8a8079;
     margin-bottom: 8px;
   }
 
   .work-card h3 {
-    font-size: 1.25rem;
+    font-size: clamp(0.8rem, 5.4cqw, 1.03rem);
     font-weight: 400;
     color: #2a2622;
-    letter-spacing: 0.005em;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     line-height: 1.3;
     margin: 0;
   }
 
-  .footer-note {
-    margin-top: 80px;
-    padding-top: 32px;
-    border-top: 1px solid rgba(42, 38, 34, 0.12);
-    font-size: 0.85rem;
-    color: #6a635c;
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
+  /* Coming soon card: visible but not clickable */
+  .work-card.is-soon { cursor: default; }
+  .work-card.is-soon:hover {
+    background: rgba(255, 255, 255, 0.55);
+    transform: none;
+    box-shadow: none;
+  }
+  .work-card.is-soon .work-cover { position: relative; }
+  .work-card.is-soon .work-cover img { filter: grayscale(0.35) blur(2px); opacity: 0.6; transform: scale(1.04); }
+  .work-card.is-soon:hover .work-cover img { transform: scale(1.04); }
+  .work-card.is-soon .work-info { opacity: 0.6; }
+  .soon-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(42, 38, 34, 0.08);
+    box-shadow: 0 8px 24px rgba(42, 38, 34, 0.08);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #4a443d;
+    white-space: nowrap;
   }
 
-  .footer-note a {
-    color: #2a2622;
-    text-decoration: none;
-    border-bottom: 1px solid rgba(42, 38, 34, 0.3);
-    transition: border-color 0.3s;
+  .work-card.is-soon { cursor: pointer; }
+  .soon-badge.shake { animation: soon-shake 0.5s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes soon-shake {
+    0%, 100% { transform: translate(-50%, -50%); }
+    15% { transform: translate(calc(-50% - 7px), -50%) rotate(-2deg); }
+    30% { transform: translate(calc(-50% + 6px), -50%) rotate(1.5deg); }
+    45% { transform: translate(calc(-50% - 5px), -50%) rotate(-1deg); }
+    60% { transform: translate(calc(-50% + 3px), -50%); }
+    75% { transform: translate(calc(-50% - 2px), -50%); }
   }
-
-  .footer-note a:hover {
-    border-color: #2a2622;
+  @media (prefers-reduced-motion: reduce) {
+    .soon-badge.shake { animation: none; }
   }
 
   @media (max-width: 768px) {

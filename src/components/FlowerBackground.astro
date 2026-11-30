@@ -116,10 +116,10 @@
       float halo       = blob(p, fc,                       1.40);
 
       // ===== Pastel palette ===== (edit RGB values here to recolor)
-      vec3 base     = vec3(0.957, 0.945, 0.925); // warm cream background
+      vec3 base     = vec3(0.988, 0.986, 0.980); // near-white, a breath of warmth
       vec3 pink     = vec3(1.000, 0.780, 0.815);
       vec3 peach    = vec3(1.000, 0.840, 0.730);
-      vec3 yellow   = vec3(1.000, 0.930, 0.620);
+      vec3 yellow   = vec3(1.000, 0.980, 0.900); // whisper of butter
       vec3 lavender = vec3(0.890, 0.835, 0.985);
       vec3 sky      = vec3(0.760, 0.880, 0.985);
       vec3 rose     = vec3(0.985, 0.760, 0.760);
@@ -134,7 +134,7 @@
       col = mix(col, mix(lavender, sky,  shiftA), petalLeft  * 0.80);
       col = mix(col, mix(sky, lavender,  shiftB), petalBR    * 0.80);
       col = mix(col, mix(rose, peach,    shiftA), petalBL    * 0.80);
-      col = mix(col, yellow,                       core       * 0.85);
+      col = mix(col, yellow,                       core       * 0.45);
 
       col = mix(base, col, smoothstep(0.0, 0.9, halo));
 
@@ -144,7 +144,7 @@
 
       // Subtle vignette
       float vig = smoothstep(1.2, 0.2, length((uv - 0.5) * vec2(1.4, 1.0)));
-      col *= mix(0.96, 1.0, vig);
+      col *= mix(0.985, 1.0, vig);   // vignette kept very light so the page does not read grey
 
       gl_FragColor = vec4(col, 1.0);
     }

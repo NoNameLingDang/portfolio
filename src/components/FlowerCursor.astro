@@ -1,0 +1,177 @@
+---
+/*
+ * FlowerCursor.astro — comet / long-tail custom cursor.
+ * ------------------------------------------------------------------
+ * Head: a small dot rendered at body level with mix-blend-mode:difference,
+ *   so it auto-inverts against whatever is behind it — reads near-black on
+ *   the light page, flips to white over black text. (It MUST live outside
+ *   the trail container: a positioned+z-indexed container forms its own
+ *   blend group, which would make difference blend against nothing → white.)
+ * Trail: pastel dots that lag behind, fade out at rest, and whose colours
+ *   are randomised per stroke + drift while moving. Normal blending.
+ *
+ * Fine pointers only. Under prefers-reduced-motion the trail is hidden.
+ * ------------------------------------------------------------------
+ */
+interface Props { theme?: 'rainbow' | 'blue' | 'orange' }
+const { theme = 'rainbow' } = Astro.props;
+const trail = [
+  { size: 16,  op: 0.85 },
+  { size: 14,  op: 0.76 },
+  { size: 12,  op: 0.66 },
+  { size: 10,  op: 0.56 },
+  { size: 8,   op: 0.46 },
+  { size: 6.5, op: 0.38 },
+  { size: 5,   op: 0.30 },
+  { size: 4,   op: 0.24 },
+];
+---
+
+<span class="comet-head" aria-hidden="true"></span>
+<div class="comet-trail" aria-hidden="true" data-theme={theme}>
+  {trail.map((d) => (
+    <span class="comet-dot" style={`width:${d.size}px;height:${d.size}px;opacity:${d.op};`}></span>
+  ))}
+</div>
+
+<style>
+  /* Head — body level so difference blends against the page (incl. text glyphs) */
+  .comet-head {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffffff;
+    mix-blend-mode: difference;   /* white − backdrop → black on light, white on dark */
+    z-index: 100000;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+    will-change: transform;
+    transition: opacity 0.25s ease;
+  }
+  .comet-head.visible { opacity: 1; }
+
+  /* Trail — own container (normal blending) */
+  .comet-trail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 99999;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .comet-trail.visible { opacity: 1; }
+
+  .comet-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    border-radius: 50%;
+    transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+    will-change: transform;
+  }
+
+  /* reduced motion: drop the tail, keep only the head */
+  @media (prefers-reduced-motion: reduce) {
+    .comet-trail { display: none; }
+  }
+
+  /* hide the native cursor while the custom one is active on a fine pointer */
+  @media (pointer: fine) {
+    :global(html.has-flower-cursor),
+    :global(html.has-flower-cursor *) {
+      cursor: none !important;
+    }
+  }
+</style>
+
+<script>
+  const FINE = window.matchMedia('(pointer: fine)').matches;
+  const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (FINE) {
+    const head = document.querySelector<HTMLElement>('.comet-head');
+    const trail = document.querySelector<HTMLElement>('.comet-trail');
+    const trailDots = Array.from(document.querySelectorAll<HTMLElement>('.comet-dot'));
+    if (head && trail) {
+      document.documentElement.classList.add('has-flower-cursor');
+
+      const dots = [head, ...trailDots];        // index 0 = head
+      const N = REDUCED ? 1 : dots.length;
+      const baseOp = dots.map((d) => parseFloat(d.style.opacity) || 1);
+      const pos = dots.map(() => ({ x: -100, y: -100 }));
+      let mx = -100, my = -100, shown = false;
+
+      const BLUE = trail.dataset.theme === 'blue';
+      const ORANGE = trail.dataset.theme === 'orange';
+      // colour distribution — refreshed per stroke + drifting while moving
+      let hueBase = Math.random() * 360;
+      let hueGap = 56;
+      let hueDir = 1;
+      let hueDrift = 0;
+      let lastMove = 0;
+
+      window.addEventListener('mousemove', (e) => {
+        const now = performance.now();
+        if (now - lastMove > 160) {            // fresh stroke after a pause
+          hueBase = Math.random() * 360;
+          hueGap = 44 + Math.random() * 46;
+          hueDir = Math.random() < 0.5 ? 1 : -1;
+        }
+        lastMove = now;
+        mx = e.clientX;
+        my = e.clientY;
+        if (!shown) {
+          shown = true;
+          pos.forEach((p) => { p.x = mx; p.y = my; });
+          head.classList.add('visible');
+          trail.classList.add('visible');
+        }
+      });
+
+      const hide = () => {
+        shown = false;
+        head.classList.remove('visible');
+        trail.classList.remove('visible');
+      };
+      document.addEventListener('mouseleave', hide);
+      window.addEventListener('blur', hide);
+
+      const loop = () => {
+        hueDrift = (hueDrift + 0.6) % 360;
+        let lx = mx, ly = my;
+        for (let i = 0; i < N; i++) {
+          const ease = i === 0 ? 0.6 : Math.max(0.16, 0.34 - i * 0.025);
+          pos[i].x += (lx - pos[i].x) * ease;
+          pos[i].y += (ly - pos[i].y) * ease;
+          dots[i].style.transform =
+            `translate3d(${pos[i].x}px, ${pos[i].y}px, 0) translate(-50%, -50%)`;
+          if (i > 0 && !REDUCED) {
+            // fade by distance from head → tail only shows while moving
+            const dist = Math.hypot(pos[i].x - pos[0].x, pos[i].y - pos[0].y);
+            const vis = Math.max(0, Math.min(1, (dist - 2) / 22));
+            if (BLUE) {
+              // one light-blue family, lighter and paler toward the tail
+              dots[i].style.background = `hsl(${(214 + (i - 1) * 2).toFixed(0)} ${(92 - (i - 1) * 6).toFixed(0)}% ${(64 + (i - 1) * 4).toFixed(0)}%)`;
+            } else if (ORANGE) {
+              // one warm family: coral at the head, lighter amber toward the tail
+              dots[i].style.background = `hsl(${(12 + (i - 1) * 4).toFixed(0)} ${(90 - (i - 1) * 3).toFixed(0)}% ${(60 + (i - 1) * 3.5).toFixed(0)}%)`;
+            } else {
+              const h = ((hueBase + hueDrift + (i - 1) * hueGap * hueDir) % 360 + 360) % 360;
+              dots[i].style.background = `hsl(${h.toFixed(0)} 62% ${(70 - (i - 1) * 1.5).toFixed(0)}%)`;
+            }
+            dots[i].style.opacity = (baseOp[i] * vis).toFixed(2);
+          }
+          lx = pos[i].x;
+          ly = pos[i].y;
+        }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+  }
+</script>
