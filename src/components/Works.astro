@@ -78,12 +78,13 @@ const works = [
 </section>
 
 <script is:inline>
-/* Cover → case page: the clicked cover grows to fill the screen, then the case page opens.
-   Plain JS so it also works when the exported site is opened from disk. */
+/* Cover → case page: the page softly fades out, then the case page opens
+   (and fades in, see case-study.css). Plain JS so it also works when the
+   exported site is opened from disk. */
 (function () {
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var busy = false;
-  function clear() { busy = false; var o = document.querySelector('.cover-zoom'); if (o) o.remove(); }
+  function clear() { busy = false; var o = document.querySelector('.page-fade'); if (o) o.remove(); }
   window.addEventListener('pageshow', clear);
   /* Coming soon card: click shakes the badge, never opens a page */
   document.addEventListener('click', function (e) {
@@ -103,28 +104,15 @@ const works = [
     var card = e.target.closest && e.target.closest('a.work-card');
     if (!card || reduce || busy) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    var img = card.querySelector('.work-cover img');
-    if (!img || !img.animate) return;
     e.preventDefault();
     busy = true;
-    var r = card.querySelector('.work-cover').getBoundingClientRect();
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var z = document.createElement('div');
-    z.className = 'cover-zoom';
-    z.style.cssText = 'position:fixed;z-index:9999;overflow:hidden;background:#fff;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;border-radius:18px 18px 0 0;will-change:left,top,width,height';
-    var c = img.cloneNode();
-    c.removeAttribute('loading');
-    c.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
-    z.appendChild(c);
-    document.body.appendChild(z);
+    var f = document.createElement('div');
+    f.className = 'page-fade';
+    f.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;background:#f9f9f7;opacity:0;transition:opacity .38s ease';
+    document.body.appendChild(f);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { f.style.opacity = '1'; }); });
     var go = function () { window.location.href = card.href; };
-    var a = z.animate(
-      [{ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '18px 18px 0 0' },
-       { left: '0px', top: '0px', width: vw + 'px', height: vh + 'px', borderRadius: '0px' }],
-      { duration: 620, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' });
-    c.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }], { duration: 620, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' });
-    a.onfinish = go;
-    setTimeout(go, 900);
+    setTimeout(go, 400);
   });
 })();
 </script>
